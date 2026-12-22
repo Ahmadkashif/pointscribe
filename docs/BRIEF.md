@@ -1,14 +1,14 @@
 # Customer brief: P11 Real ASR (Pointscribe)
 
-From `learning/research_notes/project-customer-briefs.md`, written 22 Dec 2026 around the user's pick. Page: https://claude.ai/artifact/QxpTtjo35z6ZncwyL9KsLu
+Written 22 Dec 2026. The customer problem was picked from a research vault of real-world problems; this brief aims the build at it.
 
 **Scope:** Fits the spec
 
 **Customer:** Acupuncturists who chart by voice
 
-**Their pain:** "Dragon garbles 'Tai Chong, Qi Men and He Gu'; I spend as long correcting as typing."
+**The problem, as the customer would put it** (a paraphrase from research notes, not a quote from a real person): "Dragon garbles 'Tai Chong, Qi Men and He Gu'; I spend as long correcting as typing."
 
-**Evidence:** Unsourced (model-written). Vault entry `niches/acupuncture-practices/intake-documentation/buy.md` in `~/Desktop/code/problem-discovery-index/problem-index/`.
+**Evidence:** Unsourced (model-written). Research vault entry `niches/acupuncture-practices/intake-documentation/buy.md`.
 
 ## What changes in the build
 
@@ -29,7 +29,7 @@ Point-name recall, plus overall WER to show boosting doesn't break ordinary word
 
 > General WER hides the words a specialist cares about, so I report recall on the point names on its own and show what hotword boosting buys and what it costs.
 
-## Before saying it in public
+## Limits and guardrails
 
 - Dragon failing on these terms is an unsourced vault claim. Don't say you tested against Dragon.
 - TTS test audio is easier than real clinicians, so say which is which.
