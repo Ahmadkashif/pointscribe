@@ -1,0 +1,16 @@
+$ ./vl -m p11_asr latency
+
+== 97 s of dev-clean, 3 times, 1 thread(s) ==
+stage       real-time factor  median ms  95th percentile ms
+----------  ----------------  ---------  ------------------
+network                0.447       2165               14828
+greedy                 0.000          0                   1
+beam                   0.002          7                  94
+lm                     0.002          6                  70
+hotwords               0.014         29                 951
+safe                   0.004         10                 213
+our-lm                 0.015         65                 637
+phrase                 0.033        105                1099
+lexicon-lm             0.002          6                  66
+both                   0.023         98                 941
+sounds                 0.036        100                1022

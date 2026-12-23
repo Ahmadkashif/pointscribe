@@ -1,0 +1,43 @@
+$ ./vl -m p11_asr faults
+
+== split-hotwords: ordinary words turn into syllables of point names ==
+without the fault, WER                             0.231
+with it                                            0.769
+  without: he said the henderson
+  with:    he said he he he he you
+
+== boost-too-high: points appear that nobody said ==
+without the fault, points nobody said              0.000
+with it                                            21.000
+  without: linnell's pictures are a sort of up guards and adam paintings and mason's exquisite ills are as national as a 
+  with:    linnell's pictures are a sort of up guards and adam paintings and mason's exquisite yin du are as national as 
+
+== unknown-words: a name costs so much that another word wins ==
+without the fault, log10 probability of 'NEEDLED QI MEN' -11.295
+with it                                            -13.147
+  without: needled qi men
+  with:    needled qi men
+
+== no-normalizer: commas and capitals count as errors ==
+without the fault, WER                             0.000
+with it                                            1.000
+  without: needled tai chong, and he slept well.
+  with:    needled tai chong and he slept well
+
+== wrong-blank: words fall apart into letters ==
+without the fault, WER                             0.041
+with it                                            2.607
+  without: linill's pictures are a sort of up guards and adam paintings and mason's exquisite itls are as national as a j
+  with:    l i n i l l 's p ic t ure s a r eas or tof u p g u a r d s and a d am p ain t ing s and m a s on 's ex q u i s
+
+== leak: the score improves, and means nothing ==
+without the fault, WER                             0.364
+with it                                            0.337
+  without: gentle make over lechwe while the needles stayed in
+  with:    gentle moxa over lechwe while the needles stayed in
+
+== unscaled-audio: quiet recordings lose words ==
+without the fault, WER                             0.049
+with it                                            0.193
+  without: linill's pictures are a sort of up guards and adam paintings and mason's exquisite itls are as national as a j
+  with:    linill's pictures are a sort of up guards and adam paintings and mason's exquisite itles are as national as a 

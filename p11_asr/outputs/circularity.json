@@ -1,0 +1,1 @@
+{"dev, trained":{"said":88,"match":44,"different":64,"different_match":32},"dev, misread":{"said":88,"match":51,"different":64,"different_match":39},"test, trained":{"said":167,"match":79,"different":113,"different_match":50},"test, misread":{"said":167,"match":99,"different":113,"different_match":68}}

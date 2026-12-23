@@ -1,0 +1,17 @@
+$ ./vl -m p11_asr lexicon
+points                                             361
+different names                                    355
+different syllables                                191
+names that two points share                        fu tu, ju liao, wan gu, yin jiao, zhong du, zhong zhu
+code      name
+----  --------
+LU1   Zhong Fu
+LU2    Yun Men
+LU3    Tian Fu
+LU4    Xia Bai
+LU5     Chi Ze
+LU6   Kong Zui
+LU7    Lie Que
+LU8    Jing Qu
+LU9   Tai Yuan
+LU10     Yu Ji

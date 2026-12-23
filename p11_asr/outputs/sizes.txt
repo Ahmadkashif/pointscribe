@@ -1,0 +1,8 @@
+$ ./vl -m p11_asr sizes
+
+== + sounds-like spellings (rules and voices share an author), by lexicon size ==
+points in the lexicon  names right, all  names right, in the lexicon  names right, first 40  wrong points
+---------------------  ----------------  ---------------------------  ---------------------  ------------
+40                                51.8%                        91.0%                  91.0%             9
+120                               72.2%                        87.3%                  89.9%            22
+361                               85.9%                        85.9%                  88.8%            15

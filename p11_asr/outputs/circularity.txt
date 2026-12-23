@@ -1,0 +1,17 @@
+$ ./vl -m p11_asr circularity
+
+== Names whose TTS sound is exactly an English voice reading one of the rule's spellings ==
+set and pronunciation  names said  exact match  share
+---------------------  ----------  -----------  -----
+dev, trained                   88           44  50.0%
+dev, misread                   88           51  58.0%
+test, trained                 167           79  47.3%
+test, misread                 167           99  59.3%
+
+trained: sounds written by hand by the author of the rules. misread: an English voice's own guess.
+
+== Test names right in the headline mode, by whether the sound matches a spelling. Added after the test was scored ==
+pronunciation        exact match   95% range     no exact match   95% range
+-------------  -----------------  ----------  -----------------  ----------
+trained        140 of 158, 88.6%  82% to 95%  147 of 176, 83.5%  76% to 90%
+misread        150 of 198, 75.8%  69% to 83%   98 of 136, 72.1%  62% to 82%

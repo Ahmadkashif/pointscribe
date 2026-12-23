@@ -1,0 +1,4 @@
+$ ./vl -m p11_asr finetune --smoke
+step     1  loss 12.557
+step     2  loss 10.625
+step     3  loss 8.603

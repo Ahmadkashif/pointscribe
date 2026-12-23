@@ -1,0 +1,57 @@
+$ ./vl -m p11_asr tune-boost
+
+== Dev sentences and dev-clean, alpha 0.75, beta -0.5 ==
+hotwords         0.5  recall   1.7%  net   1.7%  dev-clean WER  2.20%  wrong points   0
+hotwords           1  recall   1.7%  net   1.7%  dev-clean WER  2.19%  wrong points   0
+hotwords           2  recall   1.7%  net   1.7%  dev-clean WER  2.21%  wrong points   0
+hotwords           3  recall   1.7%  net   1.7%  dev-clean WER  2.21%  wrong points   0
+hotwords           5  recall   2.3%  net   2.3%  dev-clean WER  2.25%  wrong points   0
+hotwords           7  recall   2.8%  net   2.8%  dev-clean WER  2.34%  wrong points   0
+hotwords          10  recall   4.0%  net   3.4%  dev-clean WER  2.69%  wrong points   1
+safe               1  recall   1.7%  net   1.7%  dev-clean WER  2.20%  wrong points   0
+safe               2  recall   1.7%  net   1.7%  dev-clean WER  2.20%  wrong points   0
+safe               3  recall   1.7%  net   1.7%  dev-clean WER  2.20%  wrong points   0
+safe               5  recall   2.3%  net   2.3%  dev-clean WER  2.22%  wrong points   0
+safe               7  recall   2.3%  net   2.3%  dev-clean WER  2.25%  wrong points   0
+safe              10  recall   3.4%  net   3.4%  dev-clean WER  2.31%  wrong points   0
+safe              14  recall   4.5%  net   4.5%  dev-clean WER  2.81%  wrong points   0
+phrase             2  recall   1.7%  net   1.7%  dev-clean WER  2.32%  wrong points   0
+phrase             4  recall   2.3%  net   2.3%  dev-clean WER  2.32%  wrong points   0
+phrase             6  recall   4.0%  net   4.0%  dev-clean WER  2.31%  wrong points   0
+phrase             8  recall   5.1%  net   5.1%  dev-clean WER  2.31%  wrong points   0
+phrase            10  recall   7.4%  net   7.4%  dev-clean WER  2.30%  wrong points   0
+phrase            13  recall  11.9%  net  10.8%  dev-clean WER  2.31%  wrong points   2
+phrase            16  recall  16.5%  net  14.8%  dev-clean WER  2.31%  wrong points   3
+lexicon-lm    0.0001  recall   1.7%  net   1.7%  dev-clean WER  2.19%  wrong points   0
+lexicon-lm     0.001  recall   2.8%  net   2.8%  dev-clean WER  2.19%  wrong points   0
+lexicon-lm      0.01  recall   4.0%  net   4.0%  dev-clean WER  2.19%  wrong points   0
+lexicon-lm      0.05  recall   4.5%  net   4.5%  dev-clean WER  2.19%  wrong points   0
+both               2  recall   6.8%  net   6.8%  dev-clean WER  2.32%  wrong points   0
+both               4  recall   8.5%  net   7.4%  dev-clean WER  2.32%  wrong points   2
+both               6  recall   9.1%  net   7.4%  dev-clean WER  2.31%  wrong points   3
+both               8  recall  12.5%  net  10.8%  dev-clean WER  2.31%  wrong points   3
+both              10  recall  16.5%  net  12.5%  dev-clean WER  2.30%  wrong points   7
+both              13  recall  21.0%  net  15.3%  dev-clean WER  2.30%  wrong points  10
+both              16  recall  25.0%  net  15.9%  dev-clean WER  2.33%  wrong points  16
+sounds             1  recall  79.0%  net  74.4%  dev-clean WER  2.34%  wrong points   8
+sounds             2  recall  80.1%  net  75.0%  dev-clean WER  2.34%  wrong points   8
+sounds             3  recall  80.7%  net  75.0%  dev-clean WER  2.37%  wrong points   9
+sounds             4  recall  81.2%  net  75.6%  dev-clean WER  2.39%  wrong points   9
+sounds             6  recall  82.4%  net  72.7%  dev-clean WER  2.42%  wrong points  12
+sounds             8  recall  84.1%  net  73.3%  dev-clean WER  2.44%  wrong points  12
+sounds            10  recall  84.7%  net  72.2%  dev-clean WER  2.49%  wrong points  14
+sounds            13  recall  84.1%  net  67.0%  dev-clean WER  2.64%  wrong points  18
+
+== The best weight of each mode ==
+mode                                                        weight  names right    net  wrong points  false alarms  dev-clean WER
+----------------------------------------------------------  ------  -----------  -----  ------------  ------------  -------------
+beam + English 3-gram, library decoder                           0         1.7%   1.7%             0             0          2.19%
+beam + English 3-gram, our decoder                               0         1.7%   1.7%             0             0          2.31%
++ hotwords, one syllable each                                    5         2.3%   2.3%             0             0          2.25%
++ hotwords, rare syllables only                                  5         2.3%   2.3%             0             0          2.22%
++ whole-name boost                                              16        16.5%  14.8%             3             0          2.31%
++ names added to the 3-gram                                   0.05         4.5%   4.5%             0             0          2.19%
++ names added and boosted                                       16        25.0%  15.9%            16             0          2.33%
++ sounds-like spellings (rules and voices share an author)       4        81.2%  75.6%             9             1          2.39%
+
+headline mode, chosen on dev                      sounds

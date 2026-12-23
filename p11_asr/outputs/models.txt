@@ -1,0 +1,12 @@
+$ ./vl -m p11_asr models
+not trained, so not scored: scratch-plain, scratch-specaug
+
+== 1-hour subset of test-clean, greedy, no language model ==
+model          trained weights    WER   95% range    CER
+-------------  ---------------  -----  ----------  -----
+head-wav2vec2        2,808,989  26.6%  25% to 28%   7.5%
+head-hubert          2,808,989  24.7%  23% to 26%   7.1%
+head-wavlm           2,808,989  23.5%  22% to 25%   6.8%
+scratch              4,996,605  82.9%  81% to 84%  35.3%
+
+head-*: the encoder is frozen and only the head was trained, on 5 hours. It is not a fine-tune.
