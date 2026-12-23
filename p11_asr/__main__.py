@@ -17,6 +17,7 @@ import re
 import sys
 
 from p11_asr import OUTPUT_DIR, PROJECT_DIR, cap_threads, commands as c
+from p11_asr.decoders import MODES
 from p11_asr.faults import FAULTS
 from p11_asr.features import ENCODERS
 from p11_asr.finetune_ssl import finetune
@@ -117,7 +118,7 @@ def add_use(sub) -> None:
     p.set_defaults(run=demo.run)
     p = sub.add_parser("transcribe", help="your own recording, as a chart line")
     p.add_argument("file")
-    p.add_argument("--mode", choices=c.MODES, default="sounds")
+    p.add_argument("--mode", choices=MODES, default="sounds")
     p.add_argument("--boost", type=float)
     p.add_argument("--alpha", type=float)
     p.add_argument("--beta", type=float)

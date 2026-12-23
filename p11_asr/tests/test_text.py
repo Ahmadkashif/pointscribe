@@ -92,3 +92,11 @@ def test_spelling_rules_are_the_frozen_ones():
     if not BIG_LM.exists():
         pytest.skip("needs data/librispeech_lm, which decides which spellings are ordinary English")
     assert rules_hash() == RULES_SHA256
+
+
+def test_every_subcommand_shows_its_help(capsys):
+    from p11_asr.__main__ import ALL_RUNS, ONE_TIME_RUNS, main
+    for name in {argv[0] for _, argv in ALL_RUNS + ONE_TIME_RUNS} | {"train", "prepare", "owner", "transcribe"}:
+        with pytest.raises(SystemExit) as stop:
+            main([name, "-h"])
+        assert stop.value.code == 0

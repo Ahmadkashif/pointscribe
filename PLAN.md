@@ -349,6 +349,10 @@ Not in the approved plan. Added after reading dev clips only, before any test cl
 
 ## Changed during the build: how the headline is picked
 
+The rule changed twice after dev results were seen. Both changes were made before any test clip was scored.
+
+**First change: net recall.**
+
 The rule is now net recall: names right, minus points written that nobody said, over names said. Modes and weights
 that raise dev-clean WER by more than 0.1 points over the plain LM are still out. The first version of the code used
 recall alone.
@@ -357,6 +361,21 @@ recall alone.
 - Why: on dev, the `sounds` mode at weight 13 gets 143 names right but writes 31 points that nobody said. At weight 3
   it gets 134 right and writes 11. In a chart, a wrong point that looks right is worse than a garbled one.
 - Recall is still reported beside it for every mode.
+
+**Second change: each mode is priced against its own decoder.** The limit of 0.1 points on dev-clean WER was measured
+from the library decoder's plain LM row, 2.19%. The modes `phrase`, `both` and `sounds` run on our own beam, which
+scores 2.31% with no boost. So 0.12 points of their "cost" was the gap between two decoders. Now each mode is
+compared with the same decoder without a boost.
+
+- What it changed: under the rule before this change, `lexicon-lm` was the headline on dev, with 4.5% of names right
+  and 2.19% WER. Now it is `sounds` at weight 4, with 81.2% right, 75.6% net and 2.39% WER.
+- Who decided: the builder found it only after the rule rejected the mode they expected to win. They asked the
+  orchestrator, who chose this version.
+- What the customer pays is the total: 0.20 points over the library's LM row on dev. The headline table shows that
+  total on test, plus rows for `lexicon-lm`, for our beam with no boost, and for `sounds` at weight 1.
+- Weight 4 against weight 1: 1.2 points of net recall on dev, about 2 names of 176. That doesn't show that 4 is better.
+- Follow-up, not chased now: why our beam trails pyctcdecode by 0.12. Beam width explains about half: with 100
+  readings instead of 32 it scores 2.25%. The two also prune and charge unknown words differently, which is untested.
 
 ## Conditions on the `sounds` mode, set by the orchestrator
 

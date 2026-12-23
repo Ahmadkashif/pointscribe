@@ -45,12 +45,13 @@ sounds            13  recall  84.1%  net  67.0%  dev-clean WER  2.64%  wrong poi
 == The best weight of each mode ==
 mode                                                        weight  names right    net  wrong points  false alarms  dev-clean WER
 ----------------------------------------------------------  ------  -----------  -----  ------------  ------------  -------------
-beam + English 3-gram                                            0         1.7%   1.7%             0             0          2.19%
+beam + English 3-gram, library decoder                           0         1.7%   1.7%             0             0          2.19%
+beam + English 3-gram, our decoder                               0         1.7%   1.7%             0             0          2.31%
 + hotwords, one syllable each                                    5         2.3%   2.3%             0             0          2.25%
 + hotwords, rare syllables only                                  5         2.3%   2.3%             0             0          2.22%
-+ whole-name boost                                              10         7.4%   7.4%             0             0          2.30%
++ whole-name boost                                              16        16.5%  14.8%             3             0          2.31%
 + names added to the 3-gram                                   0.05         4.5%   4.5%             0             0          2.19%
-+ names added and boosted                                       10        16.5%  12.5%             7             0          2.30%
-+ sounds-like spellings (rules and voices share an author)       1        79.0%  74.4%             8             0          2.34%
++ names added and boosted                                       16        25.0%  15.9%            16             0          2.33%
++ sounds-like spellings (rules and voices share an author)       4        81.2%  75.6%             9             1          2.39%
 
-headline mode, chosen on dev                      lexicon-lm
+headline mode, chosen on dev                      sounds

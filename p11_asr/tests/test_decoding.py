@@ -81,3 +81,9 @@ def test_batches_are_the_same_every_time():
     items = [Item(str(i), "a", None, float(i % 7), "") for i in range(30)]
     a, b = (bucketed(items, 4, np.random.default_rng(3)) for _ in range(2))
     assert [[i.name for i in next(a)] for _ in range(12)] == [[i.name for i in next(b)] for _ in range(12)]
+
+
+def test_a_boost_is_priced_against_its_own_decoder():
+    assert [study.baseline(m) for m in ("hotwords", "lexicon-lm", "phrase", "both", "sounds")] == \
+        ["lm", "lm", "our-lm", "our-lm", "our-lm"]
+    assert {"lm", "our-lm", "lexicon-lm", "sounds", "sounds-w1"} <= set(study.rows_for(study.Settings()))

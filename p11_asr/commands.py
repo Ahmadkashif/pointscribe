@@ -10,13 +10,14 @@ from dataclasses import asdict, replace
 
 from p11_asr import cap_threads, store, study
 from p11_asr.console import heading, kv, pct, span, table
-from p11_asr.decoders import MODES, Settings
+from p11_asr.decoders import Settings
 from p11_asr.lexicon import load as points
 
-LABEL = {"greedy": "greedy, no language model", "beam": "beam, no language model", "lm": "beam + English 3-gram",
+LABEL = {"greedy": "greedy, no language model", "beam": "beam, no language model", "lm": "beam + English 3-gram, library decoder", "our-lm": "beam + English 3-gram, our decoder",
          "hotwords": "+ hotwords, one syllable each", "safe": "+ hotwords, rare syllables only",
          "phrase": "+ whole-name boost", "lexicon-lm": "+ names added to the 3-gram",
-         "both": "+ names added and boosted", "sounds": "+ sounds-like spellings (rules and voices share an author)"}
+         "both": "+ names added and boosted", "sounds": "+ sounds-like spellings (rules and voices share an author)",
+         "sounds-w1": "+ the same at weight 1 (same caveat)"}
 TIERS = (40, 120, 361)
 TTS_NOTE = "Synthetic voices reading invented sentences. No human has been recorded yet."
 
@@ -126,11 +127,16 @@ def net_recall(r: dict) -> float:
     return (r["names"]["right"] - r["wrong_point"] - r["false_alarm"]) / r["names"]["said"]
 
 
+def points_over(speech: dict, m: str) -> str:
+    """What the customer pays in ordinary WER, against the library's decoder with the plain LM."""
+    return f"{100 * (speech[m]['wer'] - speech['lm']['wer']):+.2f}"
+
+
 def show_chart(rows: dict, speech: dict | None = None) -> None:
     """`speech` adds the cost on ordinary speech to the same row."""
-    table(["mode", "names right", "95% range", "net"] + (["test-clean WER"] if speech else []) + ["codes", "wrong points", "false alarms", "WER", "WER, ordinary words"],
+    table(["mode", "names right", "95% range", "net"] + (["test-clean WER", "over library LM"] if speech else []) + ["codes", "wrong points", "false alarms", "WER", "WER, ordinary words"],
           [[LABEL[m], pct(r["names"]["rate"]), span((r["names"]["low"], r["names"]["high"])),
-            pct(net_recall(r))] + ([pct(speech[m]["wer"], 2)] if speech else []) +
+            pct(net_recall(r))] + ([pct(speech[m]["wer"], 2), points_over(speech, m)] if speech else []) +
            [f"{r['codes']['right']}/{r['codes']['said']}", r["wrong_point"], r["false_alarm"], pct(r["wer"]),
             pct(r["wer_ordinary"])] for m, r in rows.items()])
 
@@ -141,8 +147,9 @@ def run_test(args) -> None:
     if (store.OUTPUT_DIR / "test.json").exists() and not args.again:
         raise SystemExit("The test set was scored already. --again repeats it with the same frozen settings.")
     settings, headline = study.frozen(), store.load("settings")["headline"]
-    chart = {m: study.chart_summary(study.chart_rows("test", m, settings)) for m in MODES}
-    plain = {m: study.plain_speech("test", m, settings) for m in MODES}
+    rows = study.rows_for(settings)
+    chart = {k: study.chart_summary(study.chart_rows("test", m, s)) for k, (m, s) in rows.items()}
+    plain = {k: study.plain_speech("test", m, s) for k, (m, s) in rows.items()}
     heading("150 invented charting sentences, 2 synthetic voices each")
     show_chart(chart, plain)
     print("\n" + TTS_NOTE)
@@ -176,12 +183,13 @@ def run_misread(args) -> None:
     """The same sentences, with the names said the way an English reader might guess them."""
     settings, saved = study.frozen(), {}
     for split in ("dev", "test"):
-        saved[split] = {style: {m: study.chart_summary(study.chart_rows(split, m, settings, style)) for m in MODES}
+        saved[split] = {style: {k: study.chart_summary(study.chart_rows(split, m, s, style))
+                                for k, (m, s) in study.rows_for(settings).items()}
                         for style in ("trained", "misread")}
         heading(f"{split} sentences: names right, by how the voices say them")
         table(["mode", "written by hand", "net", "misread by an English voice", "net"],
               [[LABEL[m]] + [pct(v) for style in ("trained", "misread") for r in [saved[split][style][m]]
-                             for v in (r["names"]["rate"], net_recall(r))] for m in MODES])
+                             for v in (r["names"]["rate"], net_recall(r))] for m in saved[split]["trained"]])
     print("\nIf the first column is far higher in the sounds-like row, the rules agree with their own author.")
     print(TTS_NOTE)
     store.save("misread", saved)
@@ -262,8 +270,9 @@ def run_owner(args) -> None:
         print("\n".join(owner.script()) if args.script else "not recorded yet. See recording_script.md.")
         return
     settings, clips = study.frozen(), owner.recordings(Path(args.owner_dir).expanduser())
-    rows = {m: study.chart_summary(study.mark_rows([(s, owner.SPOKEN_ONCE) for s, _ in clips],
-                                                   [decode(x, m, settings) for _, x in clips])) for m in MODES}
+    rows = {k: study.chart_summary(study.mark_rows([(line, owner.SPOKEN_ONCE) for line, _ in clips],
+                                                   [decode(x, m, s) for _, x in clips]))
+            for k, (m, s) in study.rows_for(settings).items()}
     heading(f"A human voice, {len(clips)} of {len(owner.script())} test sentences")
     show_chart(rows)
     store.save("owner", rows)

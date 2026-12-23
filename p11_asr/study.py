@@ -8,7 +8,9 @@ The settings are tuned on dev data and frozen in outputs/settings.json. The mode
 for the headline is chosen there too, before any test clip is scored:
 
     the highest net recall on the dev sentences, among modes and weights that
-    don't raise dev-clean WER by more than 0.1 points over the plain LM.
+    don't raise dev-clean WER by more than 0.1 points over the same decoder
+    with the plain LM and no boost. Two decoders are used here, the library's
+    and ours, and they differ by about 0.12 points before any boost.
 
 Net recall is names right, minus points written that nobody said, over names
 said. A garbled name gets corrected. A wrong point that looks right may not be.
@@ -33,6 +35,8 @@ from p11_asr.posteriors import saved
 from p11_asr.speak import voices_for
 
 ALLOWED_WER_RISE = 0.001            # 0.1 points of WER on dev-clean
+OUR_BEAM = ("our-lm", "phrase", "both", "sounds")
+LIGHT_SOUNDS = "sounds-w1"          # a second row for the sounds mode, at weight 1
 ALPHAS = tuple(np.arange(0.0, 2.01, 0.25))
 BETAS = tuple(np.arange(-1.0, 3.01, 0.5))
 WEIGHTS = {"hotwords": (0.5, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0), "safe": (1.0, 2.0, 3.0, 5.0, 7.0, 10.0, 14.0),
@@ -168,6 +172,16 @@ def tune_lm(s: Settings, alphas=ALPHAS, betas=BETAS, count: int = 0, say=print) 
             "alpha": float(alphas[i]), "beta": float(betas[j]), "best": grid[i][j]}
 
 
+def rows_for(s: Settings) -> dict[str, tuple[str, Settings]]:
+    """Every row of the results tables: name -> (mode, settings)."""
+    return {m: (m, s) for m in MODES} | {LIGHT_SOUNDS: ("sounds", s.but(sounds_weight=1.0))}
+
+
+def baseline(mode: str) -> str:
+    """The same decoder with no boost."""
+    return "our-lm" if mode in OUR_BEAM else "lm"
+
+
 def _dev_point(mode: str, s: Settings) -> dict:
     chart, plain = chart_summary(chart_rows("dev", mode, s)), plain_speech("dev", mode, s)
     names, wrong = chart["names"], chart["wrong_point"] + chart["false_alarm"]
@@ -184,8 +198,9 @@ def pick(points: list[dict], plain_wer: float) -> dict:
 # [S15] raise the weight, watch both numbers
 def tune_boost(s: Settings, say=print) -> tuple[Settings, dict]:
     """Sweep every boost weight on dev, freeze the best of each, then choose the headline mode."""
-    saved_curves, plain = {}, _dev_point("lm", s)
-    chosen = {"lm": plain | {"value": 0.0}}
+    saved_curves = {}
+    plain = {m: _dev_point(m, s) for m in ("lm", "our-lm")}
+    chosen = {m: p | {"value": 0.0} for m, p in plain.items()}
     for mode, field, values in [("hotwords", FIELD["hotwords"], WEIGHTS["hotwords"]),
                                 ("safe", FIELD["safe"], WEIGHTS["safe"]),
                                 ("phrase", FIELD["phrase"], WEIGHTS["phrase"]), ("lexicon-lm", "share", SHARES),
@@ -197,9 +212,9 @@ def tune_boost(s: Settings, say=print) -> tuple[Settings, dict]:
             p = curve[-1]
             say(f"{mode:<11} {v:8g}  recall {100 * p['recall']:5.1f}%  net {100 * p['net']:5.1f}%  dev-clean WER {100 * p['wer']:5.2f}%"
                 f"  wrong points {p['wrong_point']:3d}", flush=True)
-        saved_curves[mode], chosen[mode] = curve, pick(curve, plain["wer"])
+        saved_curves[mode], chosen[mode] = curve, pick(curve, plain[baseline(mode)]["wer"])
         s = s.but(**{field: chosen[mode]["value"]})
-    allowed = {m: p for m, p in chosen.items() if p["wer"] <= plain["wer"] + ALLOWED_WER_RISE}
+    allowed = {m: p for m, p in chosen.items() if p["wer"] <= plain[baseline(m)]["wer"] + ALLOWED_WER_RISE}
     headline = max(allowed, key=lambda m: (allowed[m]["net"], -allowed[m]["wer"]))
     return s, {"plain": plain, "curves": saved_curves, "chosen": chosen, "headline": headline}
 

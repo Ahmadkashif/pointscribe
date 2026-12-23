@@ -9,7 +9,8 @@ so that the demo, the tuning and the scores all mean the same thing:
     lm          beam + the big language model
     hotwords    lm + pyctcdecode hotwords, every syllable boosted on its own
     safe        the same, without syllables that are common English words
-    phrase      lm + our boost for whole names (P8's beam)
+    our-lm      the same model on our own beam (P8's), no boost
+    phrase      our-lm + our boost for whole names
     lexicon-lm  the big model with the names written in
     both        lexicon-lm + phrase boost
     sounds      phrase boost for sounds-like spellings, then the proper name
@@ -35,7 +36,7 @@ from p11_asr.lexicon_lm import build, vocabulary as lm_words
 from p11_asr.sounds import heard_as, write_names
 from p11_asr.posteriors import letters, letters_only, vocabulary
 
-MODES = ("greedy", "beam", "lm", "hotwords", "safe", "phrase", "lexicon-lm", "both", "sounds")
+MODES = ("greedy", "beam", "lm", "hotwords", "safe", "our-lm", "phrase", "lexicon-lm", "both", "sounds")
 COMMON_RANK = 20_000            # a syllable among the most common English words is not a safe hotword
 PRUNE = -7.0                    # skip letters below this log probability in a frame
 logging.getLogger("pyctcdecode").setLevel(logging.ERROR)
@@ -140,6 +141,8 @@ def decode(log_probs: np.ndarray, mode: str, s: Settings = Settings()) -> str:
         return _with_pyctc(x, BIG_LM, s, [n.upper() for n in names(s.size)], s.hotword_weight)
     if mode == "safe":
         return _with_pyctc(x, BIG_LM, s, [w.upper() for w in safe_syllables(s.size)], s.safe_weight)
+    if mode == "our-lm":
+        return _with_ours(x, BIG_LM, s, 0.0)
     if mode == "phrase":
         return _with_ours(x, BIG_LM, s, s.phrase_weight)
     if mode == "lexicon-lm":
