@@ -114,6 +114,11 @@ def chart_rows(split: str, mode: str, s: Settings, style: str = "trained") -> li
     group = f"charting-{split}" + ("" if style == "trained" else f"-{style}")
     clips = [(x, v) for x in sentences.load(split) for v in voices_for(x, split)]
     texts = decode_set(group, [f"{x.number:03d}_{v}" for x, v in clips], mode, s)
+    return mark_rows(clips, texts)
+
+
+def mark_rows(clips, texts: list[str]) -> list[dict]:
+    """clips is a list of (sentence, voice)."""
     rows = []
     for (x, voice), text in zip(clips, texts):
         tally, marks = compare(list(x.said), text)

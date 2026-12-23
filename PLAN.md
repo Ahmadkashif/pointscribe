@@ -357,3 +357,14 @@ recall alone.
 - Why: on dev, the `sounds` mode at weight 13 gets 143 names right but writes 31 points that nobody said. At weight 3
   it gets 134 right and writes 11. In a chart, a wrong point that looks right is worse than a garbled one.
 - Recall is still reported beside it for every mode.
+
+## Conditions on the `sounds` mode, set by the orchestrator
+
+1. The spelling rules are frozen by hash in `sounds.py`, committed before any test clip was rendered. A test fails if
+   one spelling changes. They are rules per pinyin start and end, with none written for a single point name.
+2. The circularity is measured. In the hand-written style, 79 of 167 spoken test names (47%) sound exactly like an
+   English voice reading one of the rule's spellings. In the misread style it is 99 of 167 (59%), leaving out the
+   pinyin spelling. Every `sounds` result is split by style. If the hand-written style wins by a wide margin, the
+   report says that the gain is mostly the rules agreeing with themselves.
+3. Net recall subtracts wrong points and points nobody said, one each.
+4. The caveat and the test-clean WER sit in the `sounds` row of the headline table.

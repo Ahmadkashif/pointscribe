@@ -8,7 +8,7 @@ from p11_asr import sentences
 from p11_asr.eval import Normalizer, basic, score
 from p11_asr.lexicon import load, names, shared_names
 from p11_asr.points import compare, false_alarms, find
-from p11_asr.sounds import spellings, write_names
+from p11_asr.sounds import RULES_SHA256, rules_hash, spellings, write_names
 
 HERE = Path(__file__).parents[1]
 
@@ -85,3 +85,10 @@ def test_every_syllable_has_spellings_and_pinyin_comes_first():
 def test_spelling_is_replaced_by_the_proper_name():
     table = {"JONG FOO": "ZHONG FU", "FUNGLONG": "FENG LONG"}
     assert write_names("MOXA ON JONG FOO AND FUNGLONG", table) == "MOXA ON ZHONG FU AND FENG LONG"
+
+
+def test_spelling_rules_are_the_frozen_ones():
+    from p11_asr import BIG_LM
+    if not BIG_LM.exists():
+        pytest.skip("needs data/librispeech_lm, which decides which spellings are ordinary English")
+    assert rules_hash() == RULES_SHA256

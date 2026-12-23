@@ -20,6 +20,8 @@ next to their custom words. This is why.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from functools import lru_cache
 from itertools import product
 
@@ -43,6 +45,15 @@ WHOLE_HEARD = {"yi": ("yi", "yee", "ye"), "yin": ("yin", "yen", "in"), "ying": (
                "yu": ("yu", "you", "u"), "yuan": ("yuan", "u an", "you an", "uan"), "yue": ("yue", "yuay"),
                "yan": ("yan", "yen"), "wu": ("wu", "woo")}
 BUZZED_HEARD = ("i", "er", "ur", "ir")
+
+# The rules were frozen before any test clip was rendered. A test fails if one spelling changes.
+RULES_SHA256 = "aea6afc4a5af2e2fb4e7300671d874fac13cac0f2c5ebea39a312e1005e348d0"
+
+
+def rules_hash() -> str:
+    """Hash of the rules, and of the whole spelling table that they make."""
+    everything = [STARTS_HEARD, ENDS_HEARD, WHOLE_HEARD, BUZZED_HEARD, heard_as()]
+    return hashlib.sha256(json.dumps(everything, sort_keys=True).encode()).hexdigest()
 
 
 @lru_cache(maxsize=None)
@@ -100,3 +111,20 @@ def write_names(text: str, table: dict[str, str]) -> str:
         out.append(table[" ".join(words[i:i + n])] if n else words[i])
         i += n or 1
     return " ".join(out)
+
+
+# [S14] do the voices say what the rules expect?
+def rule_match(name: str, style: str, accent: str = "en-us") -> bool:
+    """True if an English voice reading one of the sounds-like spellings says exactly what the TTS clip says.
+
+    The pinyin spelling is left out: the misread style reads that one, so it would always match.
+    Stress marks are ignored.
+    """
+    from p11_asr.speak import english_sounds, name_sounds
+
+    def bare(sounds: str) -> str:
+        return "".join(c for c in sounds if c not in "\u02c8\u02cc ")
+    spoken = bare(name_sounds(name) if style == "trained" else english_sounds(name, accent))
+    proper = {name.upper(), name.upper().replace(" ", "")}
+    return any(bare(english_sounds(k.lower(), accent)) == spoken
+               for k, v in heard_as().items() if v == name.upper() and k not in proper)

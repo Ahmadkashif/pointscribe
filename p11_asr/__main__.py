@@ -19,13 +19,14 @@ import sys
 from p11_asr import OUTPUT_DIR, PROJECT_DIR, cap_threads, commands as c
 from p11_asr.faults import FAULTS
 from p11_asr.features import ENCODERS
+from p11_asr.finetune_ssl import finetune
 from p11_asr.prepare import SCORE_SETS
 
 LOCAL_PATH = re.compile(re.escape(str(PROJECT_DIR.parent)) + r"/")
 # Everything the deck shows, in order. `all` saves each printout to outputs/<name>.txt.
 ALL_RUNS = [
-    ("lexicon", ["lexicon"]), ("sounds", ["sounds"]), ("parity", ["parity"]), ("faults", ["faults"]),
-    ("models", ["models"]), ("layers", ["layers"]), ("demo", ["demo", "--no-pause", "--no-play"])]
+    ("lexicon", ["lexicon"]), ("sounds", ["sounds"]), ("circularity", ["circularity"]), ("parity", ["parity"]), ("faults", ["faults"]),
+    ("models", ["models"]), ("layers", ["layers"]), ("finetune_smoke", ["finetune", "--smoke"]), ("demo", ["demo", "--no-pause", "--no-play"])]
 # Run once, by name: `all --only tune-lm`. Tuning uses dev data only, and `test` runs after it is frozen.
 ONE_TIME_RUNS = [(n, [n]) for n in ("tune-lm", "tune-boost", "test", "sizes", "misread", "latency")]
 FEATURE_SETS = ("train-1h", "train-10h", "dev", "test-1h")
@@ -44,6 +45,9 @@ class Tee:
     def flush(self) -> None:
         for s in self.streams:
             s.flush()
+
+    def isatty(self) -> bool:
+        return False
 
 
 def run_all(args) -> None:
@@ -65,6 +69,8 @@ def add_setup(sub) -> None:
     p.add_argument("name", nargs="*", default=["Zhong Fu", "Feng Long", "Bai Hui"])
     p.add_argument("--size", type=int, choices=c.TIERS, default=361)
     p.set_defaults(run=c.run_sounds)
+    sub.add_parser("circularity", help="how often the voices say a name just as the spelling rules expect").set_defaults(
+        run=c.run_circularity)
     p = sub.add_parser("prepare", help="slow jobs, safe to stop and start again")
     p.add_argument("--scores", nargs="*", choices=SCORE_SETS, help="frame scores of the pretrained recognizer")
     p.add_argument("--encoder", choices=ENCODERS)
@@ -77,6 +83,11 @@ def add_setup(sub) -> None:
     p.add_argument("name", help="scratch, scratch-plain, scratch-specaug, probe-<encoder> or head-<encoder>")
     p.add_argument("--minutes", type=float, default=20.0, help="stop and save after this long")
     p.set_defaults(run=c.run_train)
+    p = sub.add_parser("finetune", help="the full fine-tune, for a GPU. --smoke runs a few steps here")
+    p.add_argument("--encoder", choices=ENCODERS, default="wav2vec2")
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--steps", type=int)
+    p.set_defaults(run=lambda a: finetune(a.encoder, a.smoke, a.steps))
     p = sub.add_parser("parity", help="our greedy decoder against the library's")
     p.add_argument("--count", type=int, default=200)
     p.set_defaults(run=c.run_parity)
@@ -113,6 +124,10 @@ def add_use(sub) -> None:
     p.add_argument("--beam", type=int)
     p.add_argument("--size", type=int, choices=c.TIERS)
     p.set_defaults(run=c.run_transcribe)
+    p = sub.add_parser("owner", help="score your own recordings of the test sentences")
+    p.add_argument("--owner-dir", help="a folder with 000.wav, 001.wav, ...")
+    p.add_argument("--script", action="store_true", help="print the lines to read")
+    p.set_defaults(run=c.run_owner)
     p = sub.add_parser("faults", help="seven mistakes and their symptoms")
     p.add_argument("--inject", nargs="*", choices=list(FAULTS))
     p.set_defaults(run=c.run_faults)

@@ -16,7 +16,7 @@ from p11_asr.lexicon import load as points
 LABEL = {"greedy": "greedy, no language model", "beam": "beam, no language model", "lm": "beam + English 3-gram",
          "hotwords": "+ hotwords, one syllable each", "safe": "+ hotwords, rare syllables only",
          "phrase": "+ whole-name boost", "lexicon-lm": "+ names added to the 3-gram",
-         "both": "+ names added and boosted", "sounds": "+ sounds-like spellings"}
+         "both": "+ names added and boosted", "sounds": "+ sounds-like spellings (rules and voices share an author)"}
 TIERS = (40, 120, 361)
 TTS_NOTE = "Synthetic voices reading invented sentences. No human has been recorded yet."
 
@@ -39,6 +39,26 @@ def run_sounds(args) -> None:
     for name in args.name:
         found = [k.lower() for k, v in table_.items() if v == name.upper()]
         kv(name, f"{len(found)}: " + ", ".join(found[:12]))
+
+
+def run_circularity(args) -> None:
+    """How many spoken test names match a sounds-like spelling exactly, by pronunciation style."""
+    from p11_asr import sentences
+    from p11_asr.lexicon import by_code
+    from p11_asr.sounds import rule_match
+    saved = {}
+    for split in ("dev", "test"):
+        said = [by_code()[code].name for x in sentences.load(split) for code, (kind, _) in zip(x.codes, x.said)
+                if kind == "name"]
+        for style in ("trained", "misread"):
+            match = {n: rule_match(n, style) for n in set(said)}
+            saved[f"{split}, {style}"] = {"said": len(said), "match": sum(match[n] for n in said),
+                                          "different": len(match), "different_match": sum(match.values())}
+    heading("Names whose TTS sound is exactly an English voice reading one of the rule's spellings")
+    table(["set and pronunciation", "names said", "exact match", "share"],
+          [[k, v["said"], v["match"], pct(v["match"] / v["said"])] for k, v in saved.items()])
+    print("\ntrained: sounds written by hand by the author of the rules. misread: an English voice's own guess.")
+    store.save("circularity", saved)
 
 
 def run_prepare(args) -> None:
@@ -101,10 +121,17 @@ def run_tune_boost(args) -> None:
 
 
 # ---------------------------------------------------------------- the test, once
-def show_chart(rows: dict) -> None:
-    table(["mode", "names right", "95% range", "codes", "wrong points", "false alarms", "WER", "WER, ordinary words"],
+def net_recall(r: dict) -> float:
+    """Names right, minus wrong points, minus points nobody said, over names said."""
+    return (r["names"]["right"] - r["wrong_point"] - r["false_alarm"]) / r["names"]["said"]
+
+
+def show_chart(rows: dict, speech: dict | None = None) -> None:
+    """`speech` adds the cost on ordinary speech to the same row."""
+    table(["mode", "names right", "95% range", "net"] + (["test-clean WER"] if speech else []) + ["codes", "wrong points", "false alarms", "WER", "WER, ordinary words"],
           [[LABEL[m], pct(r["names"]["rate"]), span((r["names"]["low"], r["names"]["high"])),
-            f"{r['codes']['right']}/{r['codes']['said']}", r["wrong_point"], r["false_alarm"], pct(r["wer"]),
+            pct(net_recall(r))] + ([pct(speech[m]["wer"], 2)] if speech else []) +
+           [f"{r['codes']['right']}/{r['codes']['said']}", r["wrong_point"], r["false_alarm"], pct(r["wer"]),
             pct(r["wer_ordinary"])] for m, r in rows.items()])
 
 
@@ -117,7 +144,7 @@ def run_test(args) -> None:
     chart = {m: study.chart_summary(study.chart_rows("test", m, settings)) for m in MODES}
     plain = {m: study.plain_speech("test", m, settings) for m in MODES}
     heading("150 invented charting sentences, 2 synthetic voices each")
-    show_chart(chart)
+    show_chart(chart, plain)
     print("\n" + TTS_NOTE)
     heading("All of LibriSpeech test-clean, same settings")
     table(["mode", "WER", "95% range", "points nobody said, per 1,000 words"],
@@ -147,12 +174,17 @@ def run_sizes(args) -> None:
 
 def run_misread(args) -> None:
     """The same sentences, with the names said the way an English reader might guess them."""
-    settings = study.frozen()
-    rows = {m: study.chart_summary(study.chart_rows("test", m, settings, "misread")) for m in MODES}
-    heading("Names misread by an English speaker, same sentences and voices")
-    show_chart(rows)
-    print("\n" + TTS_NOTE)
-    store.save("misread", rows)
+    settings, saved = study.frozen(), {}
+    for split in ("dev", "test"):
+        saved[split] = {style: {m: study.chart_summary(study.chart_rows(split, m, settings, style)) for m in MODES}
+                        for style in ("trained", "misread")}
+        heading(f"{split} sentences: names right, by how the voices say them")
+        table(["mode", "written by hand", "net", "misread by an English voice", "net"],
+              [[LABEL[m]] + [pct(v) for style in ("trained", "misread") for r in [saved[split][style][m]]
+                             for v in (r["names"]["rate"], net_recall(r))] for m in MODES])
+    print("\nIf the first column is far higher in the sounds-like row, the rules agree with their own author.")
+    print(TTS_NOTE)
+    store.save("misread", saved)
 
 
 # ---------------------------------------------------------------- one file, the faults, the models, the speed
@@ -219,3 +251,19 @@ def run_latency(args) -> None:
     table(["stage", "real-time factor", "median ms", "95th percentile ms"],
           [[n, f"{s['rtf']:.3f}", f"{s['median_ms']:.0f}", f"{s['p95_ms']:.0f}"] for n, s in m["stages"].items()])
     store.save("latency", m | {"threads": args.threads})
+
+
+def run_owner(args) -> None:
+    """A real voice on the test sentences. Only the totals are saved."""
+    from pathlib import Path
+    from p11_asr import owner
+    from p11_asr.decoders import decode
+    if args.script or not args.owner_dir:
+        print("\n".join(owner.script()) if args.script else "not recorded yet. See recording_script.md.")
+        return
+    settings, clips = study.frozen(), owner.recordings(Path(args.owner_dir).expanduser())
+    rows = {m: study.chart_summary(study.mark_rows([(s, owner.SPOKEN_ONCE) for s, _ in clips],
+                                                   [decode(x, m, settings) for _, x in clips])) for m in MODES}
+    heading(f"A human voice, {len(clips)} of {len(owner.script())} test sentences")
+    show_chart(rows)
+    store.save("owner", rows)
