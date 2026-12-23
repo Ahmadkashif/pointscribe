@@ -7,8 +7,11 @@ second shows what it costs.
 The settings are tuned on dev data and frozen in outputs/settings.json. The mode
 for the headline is chosen there too, before any test clip is scored:
 
-    the highest point-name recall on the dev sentences, among modes and weights
-    that don't raise dev-clean WER by more than 0.1 points over the plain LM.
+    the highest net recall on the dev sentences, among modes and weights that
+    don't raise dev-clean WER by more than 0.1 points over the plain LM.
+
+Net recall is names right, minus points written that nobody said, over names
+said. A garbled name gets corrected. A wrong point that looks right may not be.
 
 Why it exists in a voice agent: a boost weight that is picked on the test set
 looks great once.
@@ -162,14 +165,15 @@ def tune_lm(s: Settings, alphas=ALPHAS, betas=BETAS, count: int = 0, say=print) 
 
 def _dev_point(mode: str, s: Settings) -> dict:
     chart, plain = chart_summary(chart_rows("dev", mode, s)), plain_speech("dev", mode, s)
-    return {"recall": chart["names"]["rate"], "wrong_point": chart["wrong_point"], "chart_wer": chart["wer"],
+    names, wrong = chart["names"], chart["wrong_point"] + chart["false_alarm"]
+    return {"recall": names["rate"], "net": (names["right"] - wrong) / names["said"], "wrong_point": chart["wrong_point"], "chart_wer": chart["wer"],
             "false_alarm": chart["false_alarm"], "wer": plain["wer"], "false_per_1000": plain["false_per_1000"]}
 
 
 def pick(points: list[dict], plain_wer: float) -> dict:
-    """Highest recall among the settings that keep the ordinary WER. Ties go to the lower WER, then the lower weight."""
+    """Highest net recall among the settings that keep the ordinary WER. Ties go to the lower WER, then the lower weight."""
     allowed = [p for p in points if p["wer"] <= plain_wer + ALLOWED_WER_RISE]
-    return max(allowed or [min(points, key=lambda p: p["wer"])], key=lambda p: (p["recall"], -p["wer"], -p["value"]))
+    return max(allowed or [min(points, key=lambda p: p["wer"])], key=lambda p: (p["net"], -p["wer"], -p["value"]))
 
 
 # [S15] raise the weight, watch both numbers
@@ -186,12 +190,12 @@ def tune_boost(s: Settings, say=print) -> tuple[Settings, dict]:
         for v in values:
             curve.append(_dev_point(mode, s.but(**{field: v})) | {"value": v})
             p = curve[-1]
-            say(f"{mode:<11} {v:8g}  recall {100 * p['recall']:5.1f}%  dev-clean WER {100 * p['wer']:5.2f}%"
+            say(f"{mode:<11} {v:8g}  recall {100 * p['recall']:5.1f}%  net {100 * p['net']:5.1f}%  dev-clean WER {100 * p['wer']:5.2f}%"
                 f"  wrong points {p['wrong_point']:3d}", flush=True)
         saved_curves[mode], chosen[mode] = curve, pick(curve, plain["wer"])
         s = s.but(**{field: chosen[mode]["value"]})
     allowed = {m: p for m, p in chosen.items() if p["wer"] <= plain["wer"] + ALLOWED_WER_RISE}
-    headline = max(allowed, key=lambda m: (allowed[m]["recall"], -allowed[m]["wer"]))
+    headline = max(allowed, key=lambda m: (allowed[m]["net"], -allowed[m]["wer"]))
     return s, {"plain": plain, "curves": saved_curves, "chosen": chosen, "headline": headline}
 
 

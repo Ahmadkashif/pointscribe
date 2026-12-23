@@ -346,3 +346,14 @@ Not in the approved plan. Added after reading dev clips only, before any test cl
   Part of the gain may be the two agreeing with each other. The "misread" clips test this in part. Only human
   recordings can settle it.
 - It competes for the headline under the same dev rule as every other mode.
+
+## Changed during the build: how the headline is picked
+
+The rule is now net recall: names right, minus points written that nobody said, over names said. Modes and weights
+that raise dev-clean WER by more than 0.1 points over the plain LM are still out. The first version of the code used
+recall alone.
+
+- When: after seeing dev results, before any test clip was rendered or scored.
+- Why: on dev, the `sounds` mode at weight 13 gets 143 names right but writes 31 points that nobody said. At weight 3
+  it gets 134 right and writes 11. In a chart, a wrong point that looks right is worse than a garbled one.
+- Recall is still reported beside it for every mode.

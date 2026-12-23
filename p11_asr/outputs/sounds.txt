@@ -1,0 +1,5 @@
+$ ./vl -m p11_asr sounds
+spellings accepted                                 11931
+Zhong Fu                                           32: zhong fu, zhongfu, zhongfoo, zhong foo, zhong fo, zhongfo, zhong foe, zhongfoe, jongfu, jong fu, jongfoo, jong foo
+Feng Long                                          12: feng long, fenglong, fenglon, feng lon, fenglung, feng lung, funglong, fung long, fung lon, funglon, fung lung, funglung
+Bai Hui                                            24: bai hui, baihui, bai hway, baihway, bai huay, baihuay, bie hui, biehui, biehway, bie hway, biehuay, bie huay

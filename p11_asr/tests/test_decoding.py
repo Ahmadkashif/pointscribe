@@ -33,8 +33,14 @@ def test_boost_changes_a_close_call_and_leaves_a_clear_one():
 
 
 def test_tuning_ignores_a_better_recall_that_costs_ordinary_words():
-    a = {"recall": 0.5, "wer": 0.030, "value": 1.0}
-    b = {"recall": 0.9, "wer": 0.040, "value": 5.0}
+    a = {"recall": 0.5, "net": 0.5, "wer": 0.030, "value": 1.0}
+    b = {"recall": 0.9, "net": 0.9, "wer": 0.040, "value": 5.0}
+    assert study.pick([a, b], 0.030) is a
+
+
+def test_tuning_ignores_a_better_recall_that_writes_more_wrong_points():
+    a = {"recall": 0.76, "net": 0.70, "wer": 0.030, "value": 3.0}
+    b = {"recall": 0.81, "net": 0.64, "wer": 0.030, "value": 13.0}
     assert study.pick([a, b], 0.030) is a
 
 

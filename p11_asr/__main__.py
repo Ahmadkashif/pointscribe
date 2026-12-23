@@ -1,5 +1,6 @@
 """Command line for P11 Real ASR (Pointscribe).
 
+    ./vl -m p11_asr demo                      one sentence, five decoders, with sound
     ./vl -m p11_asr prepare --scores dev      run the recognizer once per clip
     ./vl -m p11_asr tune-lm                   choose alpha and beta on dev
     ./vl -m p11_asr tune-boost                choose the weights and the headline mode on dev
@@ -11,12 +12,48 @@ Every knob is a flag here.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import re
+import sys
 
-from p11_asr import cap_threads, commands as c
+from p11_asr import OUTPUT_DIR, PROJECT_DIR, cap_threads, commands as c
+from p11_asr.faults import FAULTS
 from p11_asr.features import ENCODERS
 from p11_asr.prepare import SCORE_SETS
 
+LOCAL_PATH = re.compile(re.escape(str(PROJECT_DIR.parent)) + r"/")
+# Everything the deck shows, in order. `all` saves each printout to outputs/<name>.txt.
+ALL_RUNS = [
+    ("lexicon", ["lexicon"]), ("sounds", ["sounds"]), ("parity", ["parity"]), ("faults", ["faults"]),
+    ("models", ["models"]), ("layers", ["layers"]), ("demo", ["demo", "--no-pause", "--no-play"])]
+# Run once, by name: `all --only tune-lm`. Tuning uses dev data only, and `test` runs after it is frozen.
+ONE_TIME_RUNS = [(n, [n]) for n in ("tune-lm", "tune-boost", "test", "sizes", "misread", "latency")]
 FEATURE_SETS = ("train-1h", "train-10h", "dev", "test-1h")
+
+
+class Tee:
+    """Print to the screen and to a file, without this computer's folder names."""
+
+    def __init__(self, *streams) -> None:
+        self.streams = streams
+
+    def write(self, text: str) -> None:
+        for s in self.streams:
+            s.write(LOCAL_PATH.sub("", text))
+
+    def flush(self) -> None:
+        for s in self.streams:
+            s.flush()
+
+
+def run_all(args) -> None:
+    for name, argv in ALL_RUNS + [r for r in ONE_TIME_RUNS if r[0] in (args.only or [])]:
+        if args.only and name not in args.only:
+            continue
+        OUTPUT_DIR.mkdir(exist_ok=True)
+        with open(OUTPUT_DIR / f"{name}.txt", "w") as log, contextlib.redirect_stdout(Tee(sys.stdout, log)):
+            print("$ ./vl -m p11_asr " + " ".join(argv))
+            main(argv)
 
 
 def add_setup(sub) -> None:
@@ -58,6 +95,39 @@ def add_study(sub) -> None:
     sub.add_parser("misread", help="names said the way an English reader might").set_defaults(run=c.run_misread)
 
 
+def add_use(sub) -> None:
+    from p11_asr import demo
+    p = sub.add_parser("demo", help="one sentence, five decoders, with sound")
+    p.add_argument("--sentence", default=demo.SENTENCE, help='points as [LR3|Tai Chong] or [LR3|code]')
+    p.add_argument("--voice", default="af_sarah")
+    p.add_argument("--boost", type=float, help="weight of the sounds-like boost")
+    p.add_argument("--no-play", action="store_true")
+    p.add_argument("--no-pause", action="store_true")
+    p.set_defaults(run=demo.run)
+    p = sub.add_parser("transcribe", help="your own recording, as a chart line")
+    p.add_argument("file")
+    p.add_argument("--mode", choices=c.MODES, default="sounds")
+    p.add_argument("--boost", type=float)
+    p.add_argument("--alpha", type=float)
+    p.add_argument("--beta", type=float)
+    p.add_argument("--beam", type=int)
+    p.add_argument("--size", type=int, choices=c.TIERS)
+    p.set_defaults(run=c.run_transcribe)
+    p = sub.add_parser("faults", help="seven mistakes and their symptoms")
+    p.add_argument("--inject", nargs="*", choices=list(FAULTS))
+    p.set_defaults(run=c.run_faults)
+    p = sub.add_parser("models", help="the models trained here, on 1 hour of test-clean")
+    p.add_argument("name", nargs="*")
+    p.set_defaults(run=c.run_models)
+    sub.add_parser("layers", help="which encoder layers the head uses").set_defaults(run=c.run_layers)
+    p = sub.add_parser("latency", help="real-time factor of each stage. Needs a quiet computer")
+    p.add_argument("--repeats", type=int, default=3)
+    p.set_defaults(run=c.run_latency)
+    p = sub.add_parser("all", help="run and save every printout. Tuning and test run only by name")
+    p.add_argument("--only", nargs="*", choices=[n for n, _ in ALL_RUNS + ONE_TIME_RUNS])
+    p.set_defaults(run=run_all)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="p11_asr", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -65,6 +135,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = parser.add_subparsers(required=True)
     add_setup(sub)
     add_study(sub)
+    add_use(sub)
     args = parser.parse_args(argv)
     cap_threads(args.threads)
     args.run(args)

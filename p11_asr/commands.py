@@ -13,9 +13,9 @@ from p11_asr.console import heading, kv, pct, span, table
 from p11_asr.decoders import MODES, Settings
 from p11_asr.lexicon import load as points
 
-LABEL = {"greedy": "greedy, no language model", "beam": "beam, no language model", "lm": "beam + English 4-gram",
+LABEL = {"greedy": "greedy, no language model", "beam": "beam, no language model", "lm": "beam + English 3-gram",
          "hotwords": "+ hotwords, one syllable each", "safe": "+ hotwords, rare syllables only",
-         "phrase": "+ whole-name boost", "lexicon-lm": "+ names added to the 4-gram",
+         "phrase": "+ whole-name boost", "lexicon-lm": "+ names added to the 3-gram",
          "both": "+ names added and boosted", "sounds": "+ sounds-like spellings"}
 TIERS = (40, 120, 361)
 TTS_NOTE = "Synthetic voices reading invented sentences. No human has been recorded yet."
@@ -92,8 +92,8 @@ def run_tune_boost(args) -> None:
     heading(f"Dev sentences and dev-clean, alpha {lm['alpha']:g}, beta {lm['beta']:g}")
     settings, found = study.tune_boost(Settings(alpha=lm["alpha"], beta=lm["beta"], beam=args.beam))
     heading("The best weight of each mode")
-    table(["mode", "weight", "names right", "wrong points", "false alarms", "dev-clean WER"],
-          [[LABEL[m], f"{p['value']:g}", pct(p["recall"]), p["wrong_point"], p["false_alarm"], pct(p["wer"], 2)]
+    table(["mode", "weight", "names right", "net", "wrong points", "false alarms", "dev-clean WER"],
+          [[LABEL[m], f"{p['value']:g}", pct(p["recall"]), pct(p["net"]), p["wrong_point"], p["false_alarm"], pct(p["wer"], 2)]
            for m, p in found["chosen"].items()])
     kv("\nheadline mode, chosen on dev", found["headline"])
     store.save("tune_boost", found)
@@ -153,3 +153,69 @@ def run_misread(args) -> None:
     show_chart(rows)
     print("\n" + TTS_NOTE)
     store.save("misread", rows)
+
+
+# ---------------------------------------------------------------- one file, the faults, the models, the speed
+def run_transcribe(args) -> None:
+    from p11_asr.demo import chart_line
+    from p11_asr.decoders import decode
+    from p11_asr.librispeech import read
+    from p11_asr.posteriors import listen
+    s = Settings()
+    if (store.OUTPUT_DIR / "settings.json").exists():
+        s = study.frozen()
+    s = s.but(**{k: getattr(args, k) for k in ("alpha", "beta", "beam", "size") if getattr(args, k) is not None})
+    if args.boost is not None and args.mode in study.FIELD:
+        s = s.but(**{study.FIELD[args.mode]: args.boost})
+    print(chart_line(decode(listen(read(args.file)), args.mode, s)))
+
+
+def run_faults(args) -> None:
+    from p11_asr.faults import FAULTS
+    s, saved = study.frozen(), {}
+    for name in args.inject or FAULTS:
+        r = FAULTS[name](s)
+        heading(f"{name}: {r.symptom}")
+        kv(f"without the fault, {r.unit}", f"{r.good:.3f}")
+        kv("with it", f"{r.bad:.3f}")
+        print(f"  without: {r.example[0].lower()[:110]}\n  with:    {r.example[1].lower()[:110]}")
+        saved[name] = r._asdict()
+    if not args.inject:
+        store.save("faults", saved)
+
+
+def run_models(args) -> None:
+    """Every model trained here, on the same 1 hour of test-clean. The spec's 15% and 30% targets are for this table."""
+    from p11_asr import heads, train_ctc
+    from p11_asr.features import ENCODERS, sets
+    from p11_asr.training import check, count_weights, load_best
+    saved = {}
+    for name in args.name or [f"head-{e}" for e in ENCODERS] + list(train_ctc.RUNS):
+        if name.startswith("head-"):
+            model, items = load_best(name, heads.Head), heads.head_items(name[5:], "test-1h")
+        else:
+            model, items = load_best(name, train_ctc.SmallRecognizer), train_ctc.items(sets("test-1h"))
+        saved[name] = check(model, items).as_dict() | {"weights": count_weights(model), "log": heads.log_of(name)["log"]}
+    heading("1-hour subset of test-clean, greedy, no language model")
+    table(["model", "trained weights", "WER", "95% range", "CER"],
+          [[n, f"{s['weights']:,}", pct(s["wer"]), span((s["low"], s["high"])), pct(s["cer"])] for n, s in saved.items()])
+    print("\nhead-*: the encoder is frozen and only the head was trained, on 10 hours. It is not a fine-tune.")
+    store.save("models", saved)
+
+
+def run_layers(args) -> None:
+    from p11_asr.features import ENCODERS
+    from p11_asr.heads import learned_weights
+    saved = {e: learned_weights(e).tolist() for e in ENCODERS}
+    heading("How much the head listens to each layer. 0 is the input to the first transformer layer")
+    table(["encoder"] + [str(k) for k in range(13)], [[e] + [pct(w, 0) for w in ws] for e, ws in saved.items()])
+    store.save("layers", saved)
+
+
+def run_latency(args) -> None:
+    from p11_asr.latency import measure
+    m = measure(study.frozen(), args.repeats)
+    heading(f"{m['audio_s']:.0f} s of dev-clean, {args.repeats} times, {args.threads} thread(s)")
+    table(["stage", "real-time factor", "median ms", "95th percentile ms"],
+          [[n, f"{s['rtf']:.3f}", f"{s['median_ms']:.0f}", f"{s['p95_ms']:.0f}"] for n, s in m["stages"].items()])
+    store.save("latency", m | {"threads": args.threads})
