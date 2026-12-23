@@ -23,6 +23,7 @@ import soundfile as sf
 from p11_asr import LIBRISPEECH_DIR, SAMPLE_RATE_HZ, SEED, TRAIN_DIR
 
 SUBSET_S = 3600.0
+FIVE_HOURS_S = 5 * 3600.0
 
 
 class Utterance(NamedTuple):
@@ -48,7 +49,10 @@ def _read_folder(folder: Path) -> list[Utterance]:
 
 @lru_cache(maxsize=None)
 def load(split: str) -> tuple[Utterance, ...]:
-    """split: dev-clean, test-clean, train-10h or train-1h."""
+    """split: dev-clean, test-clean, train-10h, train-5h or train-1h. Each training set holds the smaller ones."""
+    if split == "train-5h":
+        rest = [u for u in load("train-10h") if u not in set(load("train-1h"))]
+        return tuple(sorted([*load("train-1h"), *share_out(rest, FIVE_HOURS_S - SUBSET_S)], key=lambda u: u.name))
     folders = {"train-10h": [TRAIN_DIR / "1h", TRAIN_DIR / "9h"], "train-1h": [TRAIN_DIR / "1h"]}
     parts = [u for f in folders.get(split, [LIBRISPEECH_DIR / split]) for u in _read_folder(f)]
     return tuple(sorted(parts, key=lambda u: u.name))
@@ -56,8 +60,12 @@ def load(split: str) -> tuple[Utterance, ...]:
 
 def subset(split: str, seconds: float = SUBSET_S, seed: int = SEED) -> list[Utterance]:
     """About `seconds` of audio, shared equally between the speakers. Always the same pick."""
+    return share_out(load(split), seconds, seed)
+
+
+def share_out(utterances, seconds: float, seed: int = SEED) -> list[Utterance]:
     by_speaker = defaultdict(list)
-    for u in load(split):
+    for u in utterances:
         by_speaker[u.speaker].append(u)
     rng, chosen = np.random.default_rng(seed), []
     share = seconds / len(by_speaker)

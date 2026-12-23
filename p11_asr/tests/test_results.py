@@ -45,7 +45,7 @@ def test_language_model_cuts_wer_by_a_tenth():
 def test_from_scratch_target():
     m = trained("scratch")
     target(m["wer"] < 0.30 and m["cer"] < 0.12,
-           f"WER {100 * m['wer']:.1f}% on a {ONE_HOUR}. The target assumed 100 hours and a GPU. This had 10 hours and a CPU.")
+           f"WER {100 * m['wer']:.1f}% on a {ONE_HOUR}. The target assumed 100 hours and a GPU. This had 5 hours and a CPU.")
 
 
 def test_best_encoder_target():

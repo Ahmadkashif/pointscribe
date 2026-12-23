@@ -33,7 +33,7 @@ STYLE_SIZE = 256
 PAD_S = 0.25
 STYLES = ("trained", "misread")
 
-# [S6] pinyin, said by an English speaker
+# [S18] pinyin, said by an English speaker
 STARTS = {"zh": "ʤ", "ch": "ʧ", "sh": "ʃ", "b": "b", "p": "p", "m": "m", "f": "f", "d": "d", "t": "t", "n": "n",
           "l": "l", "g": "ɡ", "k": "k", "h": "h", "j": "ʤ", "q": "ʧ", "x": "ʃ", "r": "ɹ", "z": "dz", "c": "ts",
           "s": "s", "y": "j", "w": "w"}

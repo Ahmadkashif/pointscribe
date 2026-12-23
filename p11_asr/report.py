@@ -35,7 +35,7 @@ HEAD = ["Mode", "Point names right (95% range), synthetic voices", "Net", "Wrong
         "WER, all of test-clean", "Points of WER over the library's LM"]
 
 
-# [S20] the results card
+# [S17] the results card
 def card() -> str:
     t = store.load("test")
     return md(HEAD, [_test_row(t, m) for m in CARD_ROWS])
@@ -75,6 +75,12 @@ def circularity() -> str:
               [[k, v["said"], v["match"], pct(v["match"] / v["said"])] for k, v in store.load("circularity").items()])
 
 
+def match_split() -> str:
+    return md(["Pronunciation", "Exact match with a spelling (95% range)", "No exact match (95% range)"],
+              [[n] + [f"{_of(s[g])}, {pct(s[g]['rate'])} ({span((s[g]['low'], s[g]['high']))})" for g in ("match", "other")]
+               for n, s in store.load("match_split").items()])
+
+
 def sizes() -> str:
     return md(["Points in the lexicon", "Names right, all", "Names right, if in the lexicon", "Names right, first 40", "Wrong points"],
               [[n, pct(s["all"]["names"]["rate"]), pct(s["inside"]["rate"]), pct(s["common"]["rate"]), s["all"]["wrong_point"]]
@@ -102,7 +108,7 @@ def latency() -> str:
               [[n, f"{s['rtf']:.3f}", f"{s['median_ms']:.0f}", f"{s['p95_ms']:.0f}"] for n, s in m["stages"].items()])
 
 
-TABLES = {f.__name__: f for f in (card, every_mode, details, dev_choice, styles, circularity, sizes, models, layers, faults, latency)}
+TABLES = {f.__name__: f for f in (card, every_mode, details, dev_choice, styles, circularity, match_split, sizes, models, layers, faults, latency)}
 
 
 def write() -> None:

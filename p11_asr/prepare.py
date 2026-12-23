@@ -44,9 +44,9 @@ def run_features(encoder: str, group: str, layers: bool, part: int = 0, parts: i
 
 
 def run_mels(part: int = 0, parts: int = 1) -> int:
-    from p11_asr.features import sets
+    from p11_asr.features import TRAIN_SET, sets
     from p11_asr.train_ctc import _cached
-    todo = [u for g in ("train-10h", "dev", "test-1h") for u in sets(g)][part::parts]
+    todo = [u for g in (TRAIN_SET, "dev", "test-1h") for u in sets(g)][part::parts]
     for u in todo:
         _cached(u)
     return len(todo)
@@ -54,7 +54,7 @@ def run_mels(part: int = 0, parts: int = 1) -> int:
 
 def run_training(name: str, minutes: float) -> None:
     """name: scratch, scratch-plain, scratch-specaug, probe-<encoder> or head-<encoder>."""
-    from p11_asr.features import sets
+    from p11_asr.features import TRAIN_SET, sets
     from p11_asr.training import Run
     if name.startswith("scratch"):
         from p11_asr.train_ctc import RUNS, SmallRecognizer, items, spec_augment
@@ -65,5 +65,5 @@ def run_training(name: str, minutes: float) -> None:
     from p11_asr import heads
     kind, encoder = name.split("-", 1)
     make, plan, items_of, split = {"probe": (heads.LayerProbe, heads.PROBE_PLAN, heads.probe_items, "train-1h"),
-                                   "head": (heads.Head, heads.HEAD_PLAN, heads.head_items, "train-10h")}[kind]
+                                   "head": (heads.Head, heads.HEAD_PLAN, heads.head_items, TRAIN_SET)}[kind]
     Run(name, plan, make).fit(items_of(encoder, split), items_of(encoder, "dev"), None, minutes)

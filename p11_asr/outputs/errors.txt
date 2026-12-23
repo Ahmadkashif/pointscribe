@@ -1,0 +1,52 @@
+$ ./vl -m p11_asr errors
+
+== a wrong point was written: 15 of 300 clips ==
+  006 am_fenrir
+    said:  gentle moxa over lie que while the needles stayed in
+    wrote: gentle moxa over li gou while the needles stayed in
+  010 bf_emma
+    said:  chang qiang was tender to pressure on both feet
+    wrote: chong yang was tender to pressure on both feet
+  015 am_puck
+    said:  avoid yang gu until the second trimester has passed
+    wrote: avoid yin gu until the second trimeter has passed
+  015 af_heart
+    said:  avoid yang gu until the second trimester has passed
+    wrote: avoid yin gu until the second trimeter has passed
+  020 am_fenrir
+    said:  electro stimulation between shen shu and yang ling quan at two hertz
+    wrote: electro stimulation between shen shu and jyong leng tou wei et two hurts
+  046 af_bella
+    said:  warm needle on shang yang, plain needle on qi xue
+    wrote: warm needle on cheng jiang playing needle on qi xue
+
+== a point nobody said: 3 of 300 clips ==
+  023 bm_george
+    said:  for the cough choose jie xi, da chang shu and zhang men
+    wrote: for the cough qu ze jie xi da chang shu and zhang men
+  037 af_bella
+    said:  jaw clicking is less with nei ting and ming men
+    wrote: jia che clicking is less with nei ting and ming men
+  061 am_fenrir
+    said:  night two of insomnia, choose gan shu not yin ling quan
+    wrote: night two of insomnia qu ze gan shu not yin ling quan
+
+== a name is missing or garbled: 33 of 300 clips ==
+  008 am_fenrir
+    said:  treatment today used di ji, large intestine eleven and feng chi
+    wrote: treatment to day use d g large intestine eleven and functure
+  008 bf_emma
+    said:  treatment today used di ji, large intestine eleven and feng chi
+    wrote: treatment to day used d g large in testing eleven and feng chi
+  009 am_puck
+    said:  bled a drop at huan tiao for the sore throat
+    wrote: let it drop at one toil for the sore throat
+  009 bm_george
+    said:  bled a drop at huan tiao for the sore throat
+    wrote: let a drop at one tiao for the sore throat
+  016 af_bella
+    said:  I threaded jian li toward gong sun
+    wrote: threaded gently toward gong sun
+  019 af_bella
+    said:  digestion is better, keep zhong zhu but drop yi feng
+    wrote: digestion is better keep john jew but drop yi feng

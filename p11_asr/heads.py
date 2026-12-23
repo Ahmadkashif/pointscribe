@@ -2,14 +2,14 @@
 
 What it is: the head is one two-way LSTM layer and one score per letter. The
 encoder never changes, so its output is computed once, by features.py. That is
-the only way to compare three large encoders on 10 hours without a GPU.
+the only way to compare three large encoders on 5 hours of labels without a GPU.
 
 This is a frozen encoder with a trained head. It is not a fine-tune, and its
 numbers can't be set against fine-tuned ones as equals.
 
 Step 1, `probe`: on 1 hour, learn the head and one weight per layer. The
 weights show which layers carry the letter sounds. This is the SUPERB method.
-Step 2, `head`: keep those weights, and train on the mix over 10 hours.
+Step 2, `head`: keep those weights, and train on the mix over 5 hours.
 
 Why it exists in a voice agent: "which speech model should we build on?" is a
 real question, and this answers it on your own labels.
@@ -22,29 +22,33 @@ import numpy as np
 import torch
 from torch import nn
 
+from p08_saynumber.models import flip_real
 from p11_asr.features import ENCODERS, N_STATES, WIDTH, keep_layers, keep_mix, sets
 from p11_asr.posteriors import letters
 from p11_asr.training import RUN_DIR, Item, Plan, load_best
 
 HIDDEN, DROPOUT = 320, 0.1
 PROBE_PLAN = Plan(steps=600, check_every=200)
-HEAD_PLAN = Plan(steps=2700, check_every=450)
+HEAD_PLAN = Plan(steps=1860, check_every=310)        # 10 passes over the 5 hours
 
 
 class Head(nn.Module):
+    """Two plain LSTMs, one fed backwards. PyTorch's packed version took 23 times longer per step on one CPU thread."""
+
     def __init__(self) -> None:
         super().__init__()
         self.drop = nn.Dropout(DROPOUT)
-        self.lstm = nn.LSTM(WIDTH, HIDDEN, batch_first=True, bidirectional=True)
+        self.ahead = nn.LSTM(WIDTH, HIDDEN, batch_first=True)
+        self.back = nn.LSTM(WIDTH, HIDDEN, batch_first=True)
         self.out = nn.Linear(2 * HIDDEN, len(letters()))
 
     def forward(self, x: torch.Tensor, frames: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        packed = nn.utils.rnn.pack_padded_sequence(self.drop(x), frames, batch_first=True, enforce_sorted=False)
-        x, _ = nn.utils.rnn.pad_packed_sequence(self.lstm(packed)[0], batch_first=True)
+        x = self.drop(x)
+        x = torch.cat([self.ahead(x)[0], flip_real(self.back(flip_real(x, frames))[0], frames)], -1)
         return self.out(self.drop(x)).log_softmax(-1), frames
 
 
-# [S19] one learned weight per layer, then the head
+# [S22] one learned weight per layer, then the head
 class LayerProbe(nn.Module):
     """x is batch x frames x (13 * 768)."""
 

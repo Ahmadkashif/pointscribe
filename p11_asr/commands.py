@@ -60,6 +60,25 @@ def run_circularity(args) -> None:
           [[k, v["said"], v["match"], pct(v["match"] / v["said"])] for k, v in saved.items()])
     print("\ntrained: sounds written by hand by the author of the rules. misread: an English voice's own guess.")
     store.save("circularity", saved)
+    if all((store.OUTPUT_DIR / f"{n}.json").exists() for n in ("test", "misread")):
+        run_match_split(rule_match)
+
+
+def run_match_split(rule_match) -> None:
+    """Recall of the headline mode for names that match a rule's spelling and names that don't. No setting depends on it."""
+    from p11_asr.lexicon import by_code
+    settings, headline, saved = study.frozen(), store.load("settings")["headline"], {}
+    for style in ("trained", "misread"):
+        rows = study.chart_rows("test", headline, settings, style)
+        codes = {c for r in rows for c, k in zip(r["codes"], r["kinds"]) if k == "name"}
+        match = {c for c in codes if rule_match(by_code()[c].name, style)}
+        saved[style] = {"match": study._recall(rows, lambda c, k: k == "name" and c in match),
+                        "other": study._recall(rows, lambda c, k: k == "name" and c not in match)}
+    heading("Test names right in the headline mode, by whether the sound matches a spelling. Added after the test was scored")
+    table(["pronunciation", "exact match", "95% range", "no exact match", "95% range"],
+          [[n] + [v for g in ("match", "other") for r in [s[g]]
+                  for v in (f"{r['right']} of {r['said']}, {pct(r['rate'])}", span((r["low"], r["high"])))] for n, s in saved.items()])
+    store.save("match_split", saved)
 
 
 def run_prepare(args) -> None:
@@ -77,7 +96,7 @@ def run_train(args) -> None:
     run_training(args.name, args.minutes)
 
 
-# [S6] our greedy decoder against the library's
+# [S7] our greedy decoder against the library's
 def run_parity(args) -> None:
     import numpy as np
     from pyctcdecode import build_ctcdecoder  # noqa: F401  (the library must be there for the other modes)
@@ -141,7 +160,7 @@ def show_chart(rows: dict, speech: dict | None = None) -> None:
             pct(r["wer_ordinary"])] for m, r in rows.items()])
 
 
-# [S16] every mode on test, with settings frozen on dev
+# [S17] every mode on test, with settings frozen on dev
 def run_test(args) -> None:
     """Score each mode once. A second run needs --again, and can only repeat the frozen settings."""
     if (store.OUTPUT_DIR / "test.json").exists() and not args.again:
@@ -161,6 +180,15 @@ def run_test(args) -> None:
     kv("\nheadline mode, chosen on dev", LABEL[headline])
     kv("point names right", f"{h['right']} of {h['said']}, {pct(h['rate'])} ({span((h['low'], h['high']))})")
     store.save("test", {"headline": headline, "charting": chart, "speech": plain})
+
+
+def run_fetch(args) -> None:
+    """Skips what is already on disk."""
+    from p11_asr.fetch import fetch, plan
+    for name, source, mb in plan():
+        if not args.only or name in args.only:
+            print(f"{name}: {source}, about {mb} MB")
+            fetch(name)
 
 
 def run_sizes(args) -> None:
@@ -228,9 +256,12 @@ def run_models(args) -> None:
     """Every model trained here, on the same 1 hour of test-clean. The spec's 15% and 30% targets are for this table."""
     from p11_asr import heads, train_ctc
     from p11_asr.features import ENCODERS, sets
-    from p11_asr.training import check, count_weights, load_best
-    saved = {}
-    for name in args.name or [f"head-{e}" for e in ENCODERS] + list(train_ctc.RUNS):
+    from p11_asr.training import RUN_DIR, check, count_weights, load_best
+    saved, every = {}, [f"head-{e}" for e in ENCODERS] + list(train_ctc.RUNS)
+    trained = [n for n in every if (RUN_DIR / n / "log.json").exists()]
+    if len(trained) < len(every) and not args.name:
+        print("not trained, so not scored:", ", ".join(n for n in every if n not in trained))
+    for name in args.name or trained:
         if name.startswith("head-"):
             model, items = load_best(name, heads.Head), heads.head_items(name[5:], "test-1h")
         else:
@@ -239,7 +270,7 @@ def run_models(args) -> None:
     heading("1-hour subset of test-clean, greedy, no language model")
     table(["model", "trained weights", "WER", "95% range", "CER"],
           [[n, f"{s['weights']:,}", pct(s["wer"]), span((s["low"], s["high"])), pct(s["cer"])] for n, s in saved.items()])
-    print("\nhead-*: the encoder is frozen and only the head was trained, on 10 hours. It is not a fine-tune.")
+    print("\nhead-*: the encoder is frozen and only the head was trained, on 5 hours. It is not a fine-tune.")
     store.save("models", saved)
 
 
@@ -277,6 +308,12 @@ def run_errors(args) -> None:
 def run_report(args) -> None:
     from p11_asr.report import write
     write()
+
+
+def run_deck_data(args) -> None:
+    from p11_asr import PROJECT_DIR
+    from p11_asr.deck_data import write
+    write(PROJECT_DIR.parents[1] / "study-track" / "assets" / "p11")
 
 
 def run_owner(args) -> None:

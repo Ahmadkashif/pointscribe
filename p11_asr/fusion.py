@@ -89,7 +89,7 @@ class Progress(NamedTuple):
     at_start: bool                          # a new word starts here
 
 
-# [S13] pay for whole names only, and lend a part along the way
+# [S12] pay for whole names only, and lend a part along the way
 class PhraseBoost:
     def __init__(self, phrases, letters, weight: float, known_beginnings: dict | None = None) -> None:
         self.letters, self.weight = letters, weight
@@ -135,6 +135,7 @@ class PhraseBoost:
         return self._bank(p) - self._value(p)
 
 
+# [S8] two opinions, added up, with several readings kept alive
 def fused_beam(log_probs, scorers, beam: int = 16, prune: float = -7.0) -> list[Reading]:
     """P8's beam with several scorers, then a final score for the last word."""
     def total(prefix, symbol):

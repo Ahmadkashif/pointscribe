@@ -1,4 +1,4 @@
-"""A small speech recognizer trained from nothing on 10 hours of audiobooks.
+"""A small speech recognizer trained from nothing on 5 hours of audiobooks.
 
 What it is: P2's log-mel picture, two convolutions that shrink time by 4, three
 two-way GRU layers, and one score per letter: about 5 million weights, trained
@@ -6,7 +6,7 @@ with CTC. SpecAugment hides random bands and stretches of the picture, so the
 network can't lean on any one part.
 
 The spec's target (WER under 30%) assumed 100 hours and a GPU. This is the
-"without pretraining" row beside the pretrained encoders, on the same 10 hours.
+"without pretraining" row beside the pretrained encoders, on the same 5 hours.
 
 Why it exists in a voice agent: it shows what the pretrained models are worth.
 """
@@ -19,6 +19,7 @@ from torch import nn
 from p08_saynumber.models import flip_real, keep_mask
 from p11_asr import CACHE_DIR, SAMPLE_RATE_HZ
 from p11_asr import librispeech
+from p11_asr.features import TRAIN_SET
 from p11_asr.posteriors import letters
 from p11_asr.training import Item, Plan
 
@@ -28,9 +29,9 @@ FREQ_HIDE, TIME_HIDE_SHARE, PATCHES = 20, 0.05, 2          # SpecAugment
 
 # name -> (training split, plan, SpecAugment). The last two differ in one thing only
 RUNS = {
-    "scratch": ("train-10h", Plan(steps=3450), True),
-    "scratch-plain": ("train-10h", Plan(steps=1200), False),
-    "scratch-specaug": ("train-10h", Plan(steps=1200), True),
+    "scratch": (TRAIN_SET, Plan(steps=2790), True),
+    "scratch-plain": (TRAIN_SET, Plan(steps=1200), False),
+    "scratch-specaug": (TRAIN_SET, Plan(steps=1200), True),
 }
 
 
@@ -56,7 +57,7 @@ class SmallRecognizer(nn.Module):
         return self.head(x).log_softmax(-1), frames
 
 
-# [S17] hide random bands of pitch and stretches of time
+# [S20] hide random bands of pitch and stretches of time
 def spec_augment(x: torch.Tensor) -> torch.Tensor:
     x = x.clone()
     for _ in range(PATCHES):

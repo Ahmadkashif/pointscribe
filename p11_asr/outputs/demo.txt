@@ -1,0 +1,52 @@
+$ ./vl -m p11_asr demo --no-pause --no-play
+
+== 1. A practitioner dictates a chart note ==
+  Said: Needled tai chong, qi men and he gu, and he slept well.
+  This is a synthetic voice (af_sarah). The names are the hard part.
+  audio: demo_74_af_sarah.wav
+
+== 2. The same sound, written down five ways ==
+
+  greedy: What the network heard, letter by letter.
+    needle taichang chiman and hugu and he slept well
+    Tai Chong WRONG   Qi Men WRONG   He Gu WRONG
+
+  beam: Beam search keeps several readings alive. There is still no language model.
+    needle tai chang chiman and hugu and he slept well
+    Tai Chong WRONG   Qi Men WRONG   He Gu WRONG
+
+  lm: An English language model fixes ordinary words. It has never seen these names.
+    needle taichang cheman and hugo and he slept well
+    Tai Chong WRONG   Qi Men WRONG   He Gu WRONG
+
+  hotwords: Hotwords from the library. It pays for each syllable on its own.
+    needle taichang cheman and hugo and he slept well
+    Tai Chong WRONG   Qi Men WRONG   He Gu WRONG
+
+  sounds: Our boost for whole names, spelled the way an English network hears them.
+    needle tai chong qi men and he gu and he slept well
+    Tai Chong RIGHT   Qi Men RIGHT   He Gu RIGHT
+
+== 3. What a boost costs ==
+  Said: He said the men were cold, and he had a sick child at home.
+  audio: demo_59_af_sarah.wav
+    sounds, weight 40:  he said the men were cold and he had a sick child at home
+  Compare that with what was said. Then a sentence with two points in it:
+
+  Said: Cold hands, so she wants jian zhong shu and yin ling quan tomorrow.
+  audio: demo_80_af_sarah.wav
+    sounds, weight 4:  cold hands so she wants jian zhong shu and yin ling quan to morrow
+      Jian Zhong Shu RIGHT   Yin Ling Quan RIGHT
+    sounds, weight 40:  cold hands so she wants ji zhong xuan ji ling tai to morrow
+      Jian Zhong Shu WRONG   Yin Ling Quan WRONG
+  A wrong point looks just as tidy as a right one. That is why the study counts them.
+
+== 4. The chart line ==
+  needle Tai Chong (LR3) Qi Men (LR14) and He Gu (LI4) and he slept well
+
+== 5. On the frozen test set ==
+  greedy      names right   1.2%   test-clean WER  3.28%
+  lm          names right   0.9%   test-clean WER  2.70%
+  hotwords    names right   2.1%   test-clean WER  2.78%
+  sounds      names right  85.9%   test-clean WER  2.68%
+  Names: 150 invented sentences, synthetic voices. WER: people reading audiobooks.

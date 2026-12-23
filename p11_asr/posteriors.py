@@ -61,6 +61,7 @@ def network():
     return Wav2Vec2ForCTC.from_pretrained(model_folder(MODEL), local_files_only=True).eval()
 
 
+# [S6] a score for every letter, every 20 ms
 def listen(audio: np.ndarray, scaled: bool = True) -> np.ndarray:
     """Log probabilities, frames x 32."""
     import torch

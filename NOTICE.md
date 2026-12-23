@@ -17,3 +17,4 @@ The code, docs, lexicon and charting sentences in this repo are MIT-licensed (se
 
 - espeak-ng, through `espeakng-loader`, turns ordinary English words into phonemes. It is GPL-3.0. It is not copied into this repo.
 - The text normalizer comes from the `openai-whisper` package, MIT.
+- onnxruntime runs the Kokoro voices. It is MIT. Version 1.31.1 has code that can send usage data to Microsoft. `./vl` sets `ORT_DISABLE_TELEMETRY=1` to turn it off. The voice clips behind the reported results were made before that line was added.

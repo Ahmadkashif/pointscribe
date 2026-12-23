@@ -1,0 +1,36 @@
+$ ./vl -m p11_asr test
+
+== 150 invented charting sentences, 2 synthetic voices each ==
+mode                                                        names right   95% range    net  test-clean WER  over library LM  codes  wrong points  false alarms    WER  WER, ordinary words
+----------------------------------------------------------  -----------  ----------  -----  --------------  ---------------  -----  ------------  ------------  -----  -------------------
+greedy, no language model                                          1.2%    0% to 3%   0.9%           3.28%            +0.58   7/16             1             0  31.8%                11.8%
+beam, no language model                                            0.9%    0% to 2%   0.6%           3.21%            +0.51   7/16             1             0  31.5%                11.8%
+beam + English 3-gram, library decoder                             0.9%    0% to 2%   0.9%           2.70%            +0.00   9/16             0             0  33.0%                11.1%
++ hotwords, one syllable each                                      2.1%    1% to 4%   2.1%           2.78%            +0.08   9/16             0             0  31.1%                11.0%
++ hotwords, rare syllables only                                    1.5%    0% to 3%   1.5%           2.72%            +0.02   9/16             0             0  32.2%                11.2%
+beam + English 3-gram, our decoder                                 1.8%    0% to 4%   1.8%           2.66%            -0.04   8/16             0             0  32.1%                10.5%
++ whole-name boost                                                17.4%  12% to 23%  12.6%           2.66%            -0.05   8/16            16             0  27.1%                10.2%
++ names added to the 3-gram                                        5.7%    3% to 9%   5.4%           2.71%            +0.01   9/16             1             0  31.3%                11.1%
++ names added and boosted                                         28.4%  22% to 35%  15.0%           2.66%            -0.04   8/16            45             0  24.5%                11.2%
++ sounds-like spellings (rules and voices share an author)        85.9%  81% to 91%  80.5%           2.68%            -0.02   8/16            15             3  11.0%                10.2%
++ the same at weight 1 (same caveat)                              82.6%  77% to 88%  77.5%           2.67%            -0.03   8/16            15             2  11.7%                10.2%
+
+Synthetic voices reading invented sentences. No human has been recorded yet.
+
+== All of LibriSpeech test-clean, same settings ==
+mode                                                          WER     95% range  points nobody said, per 1,000 words
+----------------------------------------------------------  -----  ------------  -----------------------------------
+greedy, no language model                                   3.28%  2.9% to 3.7%                                 0.00
+beam, no language model                                     3.21%  2.9% to 3.6%                                 0.00
+beam + English 3-gram, library decoder                      2.70%  2.4% to 3.1%                                 0.00
++ hotwords, one syllable each                               2.78%  2.4% to 3.2%                                 0.00
++ hotwords, rare syllables only                             2.72%  2.4% to 3.1%                                 0.00
+beam + English 3-gram, our decoder                          2.66%  2.3% to 3.0%                                 0.00
++ whole-name boost                                          2.66%  2.3% to 3.0%                                 0.02
++ names added to the 3-gram                                 2.71%  2.4% to 3.1%                                 0.00
++ names added and boosted                                   2.66%  2.3% to 3.0%                                 0.10
++ sounds-like spellings (rules and voices share an author)  2.68%  2.3% to 3.1%                                 0.32
++ the same at weight 1 (same caveat)                        2.67%  2.3% to 3.0%                                 0.15
+
+headline mode, chosen on dev                      + sounds-like spellings (rules and voices share an author)
+point names right                                  287 of 334, 85.9% (81% to 91%)

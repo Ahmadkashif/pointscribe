@@ -298,6 +298,7 @@ Everything else runs at one thread outside windows. At most four such processes 
 
 **Risks**
 
+0. **Cut on 23 Dec, in the order written below.** The computer was short of memory, so this project ran only one or two jobs at a time. The SpecAugment on and off pair was not run, and the training set went from 10 hours to 5 (1,488 clips, 5.2 hours, the same 24 speakers, the 1-hour set inside it). The code for both is still there.
 1. **Long runs.** Runs C to F come to roughly 20 to 30 hours on one thread, so 8 to 12 hours of waiting with several processes. If that is too long, I cut in this order: SpecAugment runs, then the 10-hour set to 5 hours, then WavLM.
 2. TTS may say the names too clearly, or in one accent only. High recall here doesn't show high recall on real people.
 3. My phonemes are an approximation. A practitioner who speaks Mandarin will sound different.
@@ -390,3 +391,16 @@ compared with the same decoder without a boost.
    report says that the gain is mostly the rules agreeing with themselves.
 3. Net recall subtracts wrong points and points nobody said, one each.
 4. The caveat and the test-clean WER sit in the `sounds` row of the headline table.
+
+## Training was stopped once and resumed
+
+At 21:43 on 23 Dec 2026 the computer was critically low on memory, and both running jobs were ended.
+
+- `scratch` had its last checkpoint at step 1500 of 2790. The steps after it were lost and are run again.
+- `probe-wavlm` had its last checkpoint at step 200 of 600.
+- `scratch` went on from step 1500 at 21:45. Before training again, the loaded checkpoint was scored on the dev clips.
+  CER 38.5% and WER 86.3% matched the values saved before the stop, to every stored digit.
+- A resumed run loads the weights, the optimizer state and the random state, and replays the batch order. It is built
+  to give the same result as a run with no stop. That was not tested by running both.
+- From here on, one job runs at a time. It starts only with its peak plus 3 GB free. Under 2 GB it saves and stops.
+- Everything left was trained by 01:02 on 24 Dec, WavLM included. `probe-wavlm` matched its saved scores at step 200 too.

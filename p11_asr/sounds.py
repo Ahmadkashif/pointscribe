@@ -113,7 +113,7 @@ def write_names(text: str, table: dict[str, str]) -> str:
     return " ".join(out)
 
 
-# [S14] do the voices say what the rules expect?
+# [S18] do the voices say what the rules expect?
 def rule_match(name: str, style: str, accent: str = "en-us") -> bool:
     """True if an English voice reading one of the sounds-like spellings says exactly what the TTS clip says.
 

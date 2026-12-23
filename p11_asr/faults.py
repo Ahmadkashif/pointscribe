@@ -2,7 +2,7 @@
 
 What it is: every fault takes something that works and breaks one thing. Six use
 dev clips or made-up text. `leak` puts the frozen test sentences into a throwaway
-language model, scores that model only, and never saves it as a setting.
+boost list, scores that list only, and never saves it as a setting.
 
 Why it exists in a voice agent: these are the mistakes that look like a bad
 model and are not.
@@ -20,6 +20,7 @@ from p11_asr.posteriors import letters, letters_only, listen, vocabulary
 
 PLAIN = ("HE SAID THE MEN WERE COLD", "THE MEN WAITED FOR YOU ALL DAY")
 N_CLIPS = 40
+TOO_HIGH = 40.0                 # a boost weight far above the tuned ones
 
 
 class Result(NamedTuple):
@@ -64,7 +65,7 @@ def split_hotwords(s: Settings) -> Result:
 
 def boost_too_high(s: Settings) -> Result:
     clips, scores = _dev_clips()
-    out = [[decode(x, "sounds", s.but(sounds_weight=w)) for x in scores] for w in (s.sounds_weight, 40.0)]
+    out = [[decode(x, "sounds", s.but(sounds_weight=w)) for x in scores] for w in (s.sounds_weight, TOO_HIGH)]
     good, bad = ([study.false_alarms(u.text, t) for u, t in zip(clips, texts)] for texts in out)
     k = int(np.argmax(np.subtract(bad, good)))
     return Result("points appear that nobody said", sum(good), sum(bad), "points nobody said", (out[0][k], out[1][k]))
@@ -100,7 +101,7 @@ def wrong_blank(s: Settings) -> Result:
 
 
 def leak(s: Settings) -> Result:
-    """The names model, plus every test sentence. It looks like progress."""
+    """The names model, plus a boost for every whole test sentence. It looks like progress."""
     from p11_asr import sentences
     from p11_asr.fusion import PhraseBoost, WordModel, beginnings, fused_beam
     from p11_asr.lexicon_lm import build, vocabulary as lm_words
@@ -115,14 +116,15 @@ def leak(s: Settings) -> Result:
         for x, voice in clips:
             lp = letters_only(np.load(study.saved("charting-test", f"{x.number:03d}_{voice}")))
             scorers = [WordModel(model, known, letters(), s.alpha, s.beta)]
-            scorers += [PhraseBoost(secret, letters(), 10.0)] if secret else []
+            scorers += [PhraseBoost(secret, letters(), TOO_HIGH)] if secret else []
             best = fused_beam(lp, scorers, s.beam)[0]
             texts.append(" ".join("".join(letters()[i] for i in best.label).split()))
         out.append(texts)
     refs = [x.text for x, _ in clips]
     from p11_asr.eval import Normalizer
     good, bad = (_wer(refs, t, Normalizer("basic")) for t in out)
-    return Result("the score improves, and means nothing", good, bad, "WER", (out[0][0], out[1][0]))
+    k = next((i for i, (a, b) in enumerate(zip(*out)) if a != b), 0)
+    return Result("the score improves, and means nothing", good, bad, "WER", (out[0][k], out[1][k]))
 
 
 def unscaled_audio(s: Settings) -> Result:
@@ -135,7 +137,7 @@ def unscaled_audio(s: Settings) -> Result:
     return Result("quiet recordings lose words", _wer(refs, good), _wer(refs, bad), "WER", (good[0], bad[0]))
 
 
-# [S21] the menu
+# [S23] the menu
 FAULTS: dict[str, Callable[[Settings], Result]] = {
     "split-hotwords": split_hotwords, "boost-too-high": boost_too_high, "unknown-words": unknown_words,
     "no-normalizer": no_normalizer, "wrong-blank": wrong_blank, "leak": leak, "unscaled-audio": unscaled_audio}

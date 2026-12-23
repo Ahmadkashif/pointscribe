@@ -1,0 +1,8 @@
+$ ./vl -m p11_asr layers
+
+== How much the head listens to each layer. 0 is the input to the first transformer layer ==
+encoder    0   1   2   3   4   5   6    7    8    9   10  11  12
+--------  --  --  --  --  --  --  --  ---  ---  ---  ---  --  --
+wav2vec2  6%  6%  7%  7%  7%  8%  9%  10%  10%  10%   7%  7%  7%
+hubert    6%  6%  6%  6%  6%  6%  7%   9%  10%  11%  10%  9%  7%
+wavlm     6%  6%  7%  7%  6%  6%  7%   8%   9%  10%  10%  9%  8%

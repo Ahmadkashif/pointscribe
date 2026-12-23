@@ -6,8 +6,8 @@ from 960 hours of audio without text. Here they are frozen: nothing in them
 changes.
 
 Two passes. On 1 hour of training audio, all 13 layer outputs are kept, and
-heads.py learns how much to use each layer. Then the full 10 hours are kept as
-that one mix. Keeping all layers for 10 hours would take 36 GB per encoder.
+heads.py learns how much to use each layer. Then 5 hours are kept as that one
+mix. Keeping all layers for them would take 18 GB per encoder.
 
 Why it exists in a voice agent: this is how a team without GPUs can still use a
 large speech model with its own labels.
@@ -28,12 +28,13 @@ from p11_asr.posteriors import scale
 ENCODERS = ("wav2vec2", "hubert", "wavlm")
 N_STATES, WIDTH = 13, 768
 FEATURE_DIR = CACHE_DIR / "features"
+TRAIN_SET = "train-5h"               # for the heads and the from-scratch model
 DEV_S = 1200.0                      # 20 minutes of dev-clean, to pick checkpoints
 
 
 def sets(name: str) -> list[librispeech.Utterance]:
     """The utterances behind each set of features."""
-    if name in ("train-1h", "train-10h"):
+    if name.startswith("train-"):
         return list(librispeech.load(name))
     return librispeech.subset("dev-clean", DEV_S) if name == "dev" else librispeech.subset("test-clean")
 

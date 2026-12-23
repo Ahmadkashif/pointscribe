@@ -75,7 +75,7 @@ def _known(path: Path) -> set[str]:
     return beginnings(lm_words(path))
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=None)            # the library never frees a decoder, so build each one once
 def _pyctc(path: Path | None):
     from pyctcdecode import build_ctcdecoder
     if path is None:

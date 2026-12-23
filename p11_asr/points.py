@@ -48,7 +48,7 @@ def _code_at(words: list[str], i: int, codes: dict) -> Found | None:
     return None
 
 
-# [S13] the longest name that starts at this word, spaces ignored
+# [S12] the longest name that starts at this word, spaces ignored
 def _name_at(words: list[str], i: int, names: set, longest: int) -> Found | None:
     best, joined = None, ""
     for j in range(i, len(words)):
@@ -79,6 +79,7 @@ class Tally(NamedTuple):
     false_alarm: int
 
 
+# [S4] count the point names on their own
 def compare(said: list[tuple[str, str]], text: str) -> tuple[Tally, list[bool]]:
     """`said` is a list of (kind, key). Returns the counts, and right or wrong per spoken point."""
     written = Counter((f.kind, f.key) for f in find(text))

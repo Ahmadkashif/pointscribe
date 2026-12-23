@@ -20,6 +20,7 @@ from p11_asr import OUTPUT_DIR, PROJECT_DIR, cap_threads, commands as c
 from p11_asr.decoders import MODES
 from p11_asr.faults import FAULTS
 from p11_asr.features import ENCODERS
+from p11_asr.fetch import plan
 from p11_asr.finetune_ssl import finetune
 from p11_asr.prepare import SCORE_SETS
 
@@ -30,7 +31,7 @@ ALL_RUNS = [
     ("models", ["models"]), ("layers", ["layers"]), ("finetune_smoke", ["finetune", "--smoke"]), ("demo", ["demo", "--no-pause", "--no-play"])]
 # Run once, by name: `all --only tune-lm`. Tuning uses dev data only, and `test` runs after it is frozen.
 ONE_TIME_RUNS = [(n, [n]) for n in ("tune-lm", "tune-boost", "test", "errors", "sizes", "misread", "latency")]
-FEATURE_SETS = ("train-1h", "train-10h", "dev", "test-1h")
+FEATURE_SETS = ("train-1h", "train-5h", "train-10h", "dev", "test-1h")
 
 
 class Tee:
@@ -72,6 +73,9 @@ def add_setup(sub) -> None:
     p.set_defaults(run=c.run_sounds)
     sub.add_parser("circularity", help="how often the voices say a name just as the spelling rules expect").set_defaults(
         run=c.run_circularity)
+    p = sub.add_parser("fetch", help="download the models, voices and training sets, about 2 GB")
+    p.add_argument("--only", nargs="*", choices=[name for name, _, _ in plan()])
+    p.set_defaults(run=c.run_fetch)
     p = sub.add_parser("prepare", help="slow jobs, safe to stop and start again")
     p.add_argument("--scores", nargs="*", choices=SCORE_SETS, help="frame scores of the pretrained recognizer")
     p.add_argument("--encoder", choices=ENCODERS)
@@ -143,6 +147,8 @@ def add_use(sub) -> None:
     p.add_argument("--show", type=int, default=6, help="clips per kind of mistake")
     p.set_defaults(run=c.run_errors)
     sub.add_parser("report", help="rebuild REPORT.md and the plots from saved results").set_defaults(run=c.run_report)
+    p = sub.add_parser("deck-data", help="the numbers and clips behind the deck")
+    p.set_defaults(run=c.run_deck_data)
     p = sub.add_parser("all", help="run and save every printout. Tuning and test run only by name")
     p.add_argument("--only", nargs="*", choices=[n for n, _ in ALL_RUNS + ONE_TIME_RUNS])
     p.set_defaults(run=run_all)
