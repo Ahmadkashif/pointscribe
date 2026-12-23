@@ -1,6 +1,6 @@
 # PLAN: P11 Real ASR (Pointscribe)
 
-Status: waiting for approval. No build code, downloads, installs or training yet. Numbers marked "checked" come from throwaway checks on 23 Dec 2026. They show what is feasible and are not results. All other numbers are estimates.
+Status: approved on 23 Dec 2026. The answers to the questions are at the end of section k. Numbers marked "checked" come from throwaway checks on 23 Dec 2026. They show what is feasible and are not results. All other numbers are estimates.
 
 ## a. Scope
 
@@ -304,13 +304,24 @@ Everything else runs at one thread outside windows. At most four such processes 
 4. Hotwords may gain little over the lexicon LM, or the other way round. Both are reported.
 5. The 361-point list has very similar names, such as Shen Men and Shi Men. Boosting may write the wrong one. A size sweep of 40, 120 and 361 shows this.
 
-**Questions**
+**Questions, as asked**
 
 1. **Long training runs.** Runs D to F go past the 20-minute guide. OK to run them at one thread, resumable, as on P8? I suggest yes.
 2. **Disk.** Saved features need about 8 to 9 GB on top of the 2.1 GB of downloads, and can be deleted after the PR. OK? 491 GB is free.
 3. **Lexicon size.** I suggest all 361 points for the headline, because a short list makes the test easier. OK?
 4. **Which row is the headline?** I suggest the brief's fourth mode, pyctcdecode hotwords, with our phrase boost named beside it, whichever wins. OK?
 5. **Voices.** The English Kokoro voices go in `data/p11_models`, not in the shared `kokoro_onnx` folder. OK?
+
+**Answers**
+
+1. Long runs at one thread are fine, resumable. At most four when the lock is free, one when it isn't.
+2. The saved features stay until the owner merges the PR. The README says where they are, and how to delete or rebuild them.
+3. All 361 points, with the 40, 120 and 361 sweep. Names and codes only. No text is copied from a published list, and the two lists used for checking are named.
+4. **The headline row is chosen on the dev sentences, then frozen.** The test set is scored once. Every row is reported, including the ones that lose.
+5. The voices go in `data/p11_models`.
+6. Every licence goes in `NOTICE.md` before the files are used.
+7. Runs C to F are scored on a 1-hour subset of test-clean, and are always labelled that way.
+8. No owner audio goes in the repo or the deck unless the owner says so.
 
 **Build order**
 

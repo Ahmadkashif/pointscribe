@@ -1,0 +1,362 @@
+code,name,tier
+LU1,Zhong Fu,120
+LU2,Yun Men,361
+LU3,Tian Fu,361
+LU4,Xia Bai,361
+LU5,Chi Ze,120
+LU6,Kong Zui,120
+LU7,Lie Que,40
+LU8,Jing Qu,361
+LU9,Tai Yuan,40
+LU10,Yu Ji,120
+LU11,Shao Shang,120
+LI1,Shang Yang,120
+LI2,Er Jian,361
+LI3,San Jian,361
+LI4,He Gu,40
+LI5,Yang Xi,120
+LI6,Pian Li,361
+LI7,Wen Liu,361
+LI8,Xia Lian,361
+LI9,Shang Lian,361
+LI10,Shou San Li,120
+LI11,Qu Chi,40
+LI12,Zhou Liao,361
+LI13,Shou Wu Li,361
+LI14,Bi Nao,361
+LI15,Jian Yu,120
+LI16,Ju Gu,361
+LI17,Tian Ding,361
+LI18,Fu Tu,120
+LI19,Kou He Liao,361
+LI20,Ying Xiang,40
+ST1,Cheng Qi,361
+ST2,Si Bai,120
+ST3,Ju Liao,361
+ST4,Di Cang,120
+ST5,Da Ying,361
+ST6,Jia Che,120
+ST7,Xia Guan,120
+ST8,Tou Wei,120
+ST9,Ren Ying,361
+ST10,Shui Tu,361
+ST11,Qi She,361
+ST12,Que Pen,361
+ST13,Qi Hu,361
+ST14,Ku Fang,361
+ST15,Wu Yi,361
+ST16,Ying Chuang,361
+ST17,Ru Zhong,361
+ST18,Ru Gen,361
+ST19,Bu Rong,361
+ST20,Cheng Man,361
+ST21,Liang Men,120
+ST22,Guan Men,361
+ST23,Tai Yi,361
+ST24,Hua Rou Men,361
+ST25,Tian Shu,40
+ST26,Wai Ling,361
+ST27,Da Ju,361
+ST28,Shui Dao,120
+ST29,Gui Lai,120
+ST30,Qi Chong,361
+ST31,Bi Guan,120
+ST32,Fu Tu,361
+ST33,Yin Shi,361
+ST34,Liang Qiu,120
+ST35,Du Bi,120
+ST36,Zu San Li,40
+ST37,Shang Ju Xu,120
+ST38,Tiao Kou,120
+ST39,Xia Ju Xu,120
+ST40,Feng Long,40
+ST41,Jie Xi,120
+ST42,Chong Yang,361
+ST43,Xian Gu,361
+ST44,Nei Ting,40
+ST45,Li Dui,120
+SP1,Yin Bai,120
+SP2,Da Du,361
+SP3,Tai Bai,40
+SP4,Gong Sun,40
+SP5,Shang Qiu,361
+SP6,San Yin Jiao,40
+SP7,Lou Gu,361
+SP8,Di Ji,120
+SP9,Yin Ling Quan,40
+SP10,Xue Hai,40
+SP11,Ji Men,361
+SP12,Chong Men,361
+SP13,Fu She,361
+SP14,Fu Jie,361
+SP15,Da Heng,120
+SP16,Fu Ai,361
+SP17,Shi Dou,361
+SP18,Tian Xi,361
+SP19,Xiong Xiang,361
+SP20,Zhou Rong,361
+SP21,Da Bao,120
+HT1,Ji Quan,361
+HT2,Qing Ling,361
+HT3,Shao Hai,120
+HT4,Ling Dao,361
+HT5,Tong Li,120
+HT6,Yin Xi,120
+HT7,Shen Men,40
+HT8,Shao Fu,361
+HT9,Shao Chong,120
+SI1,Shao Ze,361
+SI2,Qian Gu,361
+SI3,Hou Xi,40
+SI4,Wan Gu,361
+SI5,Yang Gu,120
+SI6,Yang Lao,361
+SI7,Zhi Zheng,361
+SI8,Xiao Hai,361
+SI9,Jian Zhen,120
+SI10,Nao Shu,361
+SI11,Tian Zong,120
+SI12,Bing Feng,361
+SI13,Qu Yuan,361
+SI14,Jian Wai Shu,361
+SI15,Jian Zhong Shu,361
+SI16,Tian Chuang,361
+SI17,Tian Rong,361
+SI18,Quan Liao,361
+SI19,Ting Gong,120
+BL1,Jing Ming,120
+BL2,Cuan Zhu,40
+BL3,Mei Chong,361
+BL4,Qu Cha,361
+BL5,Wu Chu,361
+BL6,Cheng Guang,361
+BL7,Tong Tian,361
+BL8,Luo Que,361
+BL9,Yu Zhen,361
+BL10,Tian Zhu,120
+BL11,Da Zhu,120
+BL12,Feng Men,120
+BL13,Fei Shu,40
+BL14,Jue Yin Shu,361
+BL15,Xin Shu,40
+BL16,Du Shu,361
+BL17,Ge Shu,120
+BL18,Gan Shu,40
+BL19,Dan Shu,120
+BL20,Pi Shu,40
+BL21,Wei Shu,120
+BL22,San Jiao Shu,361
+BL23,Shen Shu,40
+BL24,Qi Hai Shu,361
+BL25,Da Chang Shu,120
+BL26,Guan Yuan Shu,361
+BL27,Xiao Chang Shu,361
+BL28,Pang Guang Shu,120
+BL29,Zhong Lu Shu,361
+BL30,Bai Huan Shu,361
+BL31,Shang Liao,361
+BL32,Ci Liao,120
+BL33,Zhong Liao,361
+BL34,Xia Liao,361
+BL35,Hui Yang,361
+BL36,Cheng Fu,120
+BL37,Yin Men,361
+BL38,Fu Xi,361
+BL39,Wei Yang,361
+BL40,Wei Zhong,40
+BL41,Fu Fen,361
+BL42,Po Hu,361
+BL43,Gao Huang,120
+BL44,Shen Tang,361
+BL45,Yi Xi,361
+BL46,Ge Guan,361
+BL47,Hun Men,361
+BL48,Yang Gang,361
+BL49,Yi She,361
+BL50,Wei Cang,361
+BL51,Huang Men,361
+BL52,Zhi Shi,120
+BL53,Bao Huang,361
+BL54,Zhi Bian,120
+BL55,He Yang,361
+BL56,Cheng Jin,361
+BL57,Cheng Shan,120
+BL58,Fei Yang,120
+BL59,Fu Yang,361
+BL60,Kun Lun,40
+BL61,Pu Can,361
+BL62,Shen Mai,120
+BL63,Jin Men,361
+BL64,Jing Gu,361
+BL65,Shu Gu,361
+BL66,Zu Tong Gu,361
+BL67,Zhi Yin,120
+KI1,Yong Quan,120
+KI2,Ran Gu,361
+KI3,Tai Xi,40
+KI4,Da Zhong,361
+KI5,Shui Quan,361
+KI6,Zhao Hai,40
+KI7,Fu Liu,120
+KI8,Jiao Xin,361
+KI9,Zhu Bin,361
+KI10,Yin Gu,120
+KI11,Heng Gu,361
+KI12,Da He,361
+KI13,Qi Xue,361
+KI14,Si Man,361
+KI15,Zhong Zhu,361
+KI16,Huang Shu,361
+KI17,Shang Qu,361
+KI18,Shi Guan,361
+KI19,Yin Du,361
+KI20,Fu Tong Gu,361
+KI21,You Men,361
+KI22,Bu Lang,361
+KI23,Shen Feng,361
+KI24,Ling Xu,361
+KI25,Shen Cang,361
+KI26,Yu Zhong,361
+KI27,Shu Fu,120
+PC1,Tian Chi,361
+PC2,Tian Quan,361
+PC3,Qu Ze,120
+PC4,Xi Men,361
+PC5,Jian Shi,361
+PC6,Nei Guan,40
+PC7,Da Ling,120
+PC8,Lao Gong,120
+PC9,Zhong Chong,361
+TE1,Guan Chong,361
+TE2,Ye Men,361
+TE3,Zhong Zhu,120
+TE4,Yang Chi,361
+TE5,Wai Guan,40
+TE6,Zhi Gou,120
+TE7,Hui Zong,361
+TE8,San Yang Luo,361
+TE9,Si Du,361
+TE10,Tian Jing,361
+TE11,Qing Leng Yuan,361
+TE12,Xiao Luo,361
+TE13,Nao Hui,361
+TE14,Jian Liao,120
+TE15,Tian Liao,361
+TE16,Tian You,361
+TE17,Yi Feng,120
+TE18,Chi Mai,361
+TE19,Lu Xi,361
+TE20,Jiao Sun,361
+TE21,Er Men,361
+TE22,Er He Liao,361
+TE23,Si Zhu Kong,120
+GB1,Tong Zi Liao,120
+GB2,Ting Hui,361
+GB3,Shang Guan,361
+GB4,Han Yan,361
+GB5,Xuan Lu,361
+GB6,Xuan Li,361
+GB7,Qu Bin,361
+GB8,Shuai Gu,120
+GB9,Tian Chong,361
+GB10,Fu Bai,361
+GB11,Tou Qiao Yin,361
+GB12,Wan Gu,361
+GB13,Ben Shen,361
+GB14,Yang Bai,120
+GB15,Tou Lin Qi,361
+GB16,Mu Chuang,361
+GB17,Zheng Ying,361
+GB18,Cheng Ling,361
+GB19,Nao Kong,361
+GB20,Feng Chi,40
+GB21,Jian Jing,40
+GB22,Yuan Ye,361
+GB23,Zhe Jin,361
+GB24,Ri Yue,120
+GB25,Jing Men,361
+GB26,Dai Mai,361
+GB27,Wu Shu,361
+GB28,Wei Dao,361
+GB29,Ju Liao,361
+GB30,Huan Tiao,120
+GB31,Feng Shi,120
+GB32,Zhong Du,361
+GB33,Xi Yang Guan,361
+GB34,Yang Ling Quan,40
+GB35,Yang Jiao,361
+GB36,Wai Qiu,361
+GB37,Guang Ming,361
+GB38,Yang Fu,361
+GB39,Xuan Zhong,120
+GB40,Qiu Xu,120
+GB41,Zu Lin Qi,361
+GB42,Di Wu Hui,361
+GB43,Xia Xi,361
+GB44,Zu Qiao Yin,361
+LR1,Da Dun,361
+LR2,Xing Jian,120
+LR3,Tai Chong,40
+LR4,Zhong Feng,361
+LR5,Li Gou,361
+LR6,Zhong Du,361
+LR7,Xi Guan,361
+LR8,Qu Quan,120
+LR9,Yin Bao,361
+LR10,Zu Wu Li,361
+LR11,Yin Lian,361
+LR12,Ji Mai,361
+LR13,Zhang Men,120
+LR14,Qi Men,40
+CV1,Hui Yin,361
+CV2,Qu Gu,361
+CV3,Zhong Ji,361
+CV4,Guan Yuan,40
+CV5,Shi Men,361
+CV6,Qi Hai,40
+CV7,Yin Jiao,361
+CV8,Shen Que,361
+CV9,Shui Fen,361
+CV10,Xia Wan,361
+CV11,Jian Li,361
+CV12,Zhong Wan,40
+CV13,Shang Wan,361
+CV14,Ju Que,361
+CV15,Jiu Wei,361
+CV16,Zhong Ting,361
+CV17,Dan Zhong,40
+CV18,Yu Tang,361
+CV19,Zi Gong,361
+CV20,Hua Gai,361
+CV21,Xuan Ji,361
+CV22,Tian Tu,361
+CV23,Lian Quan,361
+CV24,Cheng Jiang,361
+GV1,Chang Qiang,361
+GV2,Yao Shu,361
+GV3,Yao Yang Guan,361
+GV4,Ming Men,40
+GV5,Xuan Shu,361
+GV6,Ji Zhong,361
+GV7,Zhong Shu,361
+GV8,Jin Suo,361
+GV9,Zhi Yang,361
+GV10,Ling Tai,361
+GV11,Shen Dao,361
+GV12,Shen Zhu,361
+GV13,Tao Dao,361
+GV14,Da Zhui,40
+GV15,Ya Men,361
+GV16,Feng Fu,361
+GV17,Nao Hu,361
+GV18,Qiang Jian,361
+GV19,Hou Ding,361
+GV20,Bai Hui,40
+GV21,Qian Ding,361
+GV22,Xin Hui,361
+GV23,Shang Xing,361
+GV24,Shen Ting,361
+GV25,Su Liao,361
+GV26,Shui Gou,120
+GV27,Dui Duan,361
+GV28,Yin Jiao,361
