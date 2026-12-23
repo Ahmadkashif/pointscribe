@@ -261,6 +261,24 @@ def run_latency(args) -> None:
     store.save("latency", m | {"threads": args.threads})
 
 
+def run_errors(args) -> None:
+    """Real mistakes on the test sentences, one clip each, worst first. Needs `test` to have run."""
+    if not (store.OUTPUT_DIR / "test.json").exists():
+        raise SystemExit("Score the test set first.")
+    rows = study.chart_rows("test", store.load("settings")["headline"], study.frozen())
+    for kind, wanted in (("a wrong point was written", lambda r: r["wrong_point"]), ("a point nobody said", lambda r: r["false_alarm"]),
+                         ("a name is missing or garbled", lambda r: not all(r["marks"]) and not r["wrong_point"])):
+        found = sorted((r for r in rows if wanted(r)), key=lambda r: (-(r["wrong_point"] + r["false_alarm"]), r["sentence"]))
+        heading(f"{kind}: {len(found)} of {len(rows)} clips")
+        for r in found[:args.show]:
+            print(f"  {r['sentence']:03d} {r['voice']}\n    said:  {r['said']}\n    wrote: {r['text']}")
+
+
+def run_report(args) -> None:
+    from p11_asr.report import write
+    write()
+
+
 def run_owner(args) -> None:
     """A real voice on the test sentences. Only the totals are saved."""
     from pathlib import Path

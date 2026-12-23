@@ -29,7 +29,7 @@ ALL_RUNS = [
     ("lexicon", ["lexicon"]), ("sounds", ["sounds"]), ("circularity", ["circularity"]), ("parity", ["parity"]), ("faults", ["faults"]),
     ("models", ["models"]), ("layers", ["layers"]), ("finetune_smoke", ["finetune", "--smoke"]), ("demo", ["demo", "--no-pause", "--no-play"])]
 # Run once, by name: `all --only tune-lm`. Tuning uses dev data only, and `test` runs after it is frozen.
-ONE_TIME_RUNS = [(n, [n]) for n in ("tune-lm", "tune-boost", "test", "sizes", "misread", "latency")]
+ONE_TIME_RUNS = [(n, [n]) for n in ("tune-lm", "tune-boost", "test", "errors", "sizes", "misread", "latency")]
 FEATURE_SETS = ("train-1h", "train-10h", "dev", "test-1h")
 
 
@@ -139,6 +139,10 @@ def add_use(sub) -> None:
     p = sub.add_parser("latency", help="real-time factor of each stage. Needs a quiet computer")
     p.add_argument("--repeats", type=int, default=3)
     p.set_defaults(run=c.run_latency)
+    p = sub.add_parser("errors", help="real mistakes of the headline mode on test")
+    p.add_argument("--show", type=int, default=6, help="clips per kind of mistake")
+    p.set_defaults(run=c.run_errors)
+    sub.add_parser("report", help="rebuild REPORT.md and the plots from saved results").set_defaults(run=c.run_report)
     p = sub.add_parser("all", help="run and save every printout. Tuning and test run only by name")
     p.add_argument("--only", nargs="*", choices=[n for n, _ in ALL_RUNS + ONE_TIME_RUNS])
     p.set_defaults(run=run_all)
