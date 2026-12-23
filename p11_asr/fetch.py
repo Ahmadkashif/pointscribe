@@ -33,7 +33,7 @@ TEST_VOICES = ("af_heart", "af_bella", "am_fenrir", "am_puck", "bf_emma", "bm_ge
 VOICE_DIR = MODEL_DIR / "kokoro_voices"
 TRAIN_URL = "https://dl.fbaipublicfiles.com/librilight/data/librispeech_finetuning.tgz"
 TRAIN_MB = 598
-TRAIN_SHA256 = ""
+TRAIN_SHA256 = "5d1efdc777b548194d7e09ba89126e2188026df9fd57aa57eb14408d2b2342af"
 
 
 def model_folder(name: str) -> Path:

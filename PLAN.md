@@ -332,3 +332,17 @@ Everything else runs at one thread outside windows. At most four such processes 
 5. Runs C to F in the background. Meanwhile, faults, demo and plots.
 6. Latency in a window.
 7. Report, README results card, `NOTICE.md`, deck. Then push, open the PR and send the finish report.
+
+## Added during the build: the `sounds` mode
+
+Not in the approved plan. Added after reading dev clips only, before any test clip was scored.
+
+- Why: the network writes Zhong Fu as "jong foo". A boost on the pinyin spelling can't reward letters that the
+  network never considered.
+- What: a phrase boost on sounds-like spellings made by rule, then the proper name is written.
+- First look on the 160 dev clips, default alpha and beta: 134 to 144 of 176 names right, against 21 for the phrase
+  boost at weight 8. Wrong points rise from 2 to between 11 and 17, and false alarms from 0 to between 0 and 8.
+- Risk to state beside the number: the same person wrote the spelling rules and the sounds that the TTS voices speak.
+  Part of the gain may be the two agreeing with each other. The "misread" clips test this in part. Only human
+  recordings can settle it.
+- It competes for the headline under the same dev rule as every other mode.
