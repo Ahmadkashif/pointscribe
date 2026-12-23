@@ -1,0 +1,2 @@
+$ ./vl -m p11_asr parity
+clips where our greedy text equals the library's   268 of 268
