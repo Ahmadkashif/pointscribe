@@ -376,6 +376,9 @@ compared with the same decoder without a boost.
 - Weight 4 against weight 1: 1.2 points of net recall on dev, about 2 names of 176. That doesn't show that 4 is better.
 - Follow-up, not chased now: why our beam trails pyctcdecode by 0.12. Beam width explains about half: with 100
   readings instead of 32 it scores 2.25%. The two also prune and charge unknown words differently, which is untested.
+- Found while testing, on a toy model: when a clip can end in a space, pyctcdecode charges the empty word after it as
+  an unknown word, and keeps that charge for every reading with the same text. Our beam doesn't. This doesn't explain
+  the gap, because it hurts the library and the library is ahead. How often it happens on real clips wasn't measured.
 
 ## Conditions on the `sounds` mode, set by the orchestrator
 
